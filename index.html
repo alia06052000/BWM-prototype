@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before We Meet — Clickable Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ AlignUI-style semantic tokens (brief §7) ============ */
+.device{
+  --bg:#F7F8FA; --surface:#FFFFFF; --surface-2:#F1F3F6; --surface-3:#E9EDF2;
+  --text:#1F2937; --text-muted:#5B6472; --text-soft:#68717F;
+  --primary:#2B5F8E; --primary-hover:#234E75; --on-primary:#FFFFFF;
+  --primary-lighter:#EDF3F9; --primary-light:#C9DBEC; --primary-text:#235079;
+  --diff-bg:#E8F1FB; --diff-accent:#2F6FB2; --diff-pill-bg:#D3E4F6; --diff-pill-text:#1D5290;
+  --match:#3D7A63; --match-bg:#EAF4EF;
+  --home:#7A5AA6; --home-bg:#F2EDF8;
+  --school:#B07A1E; --school-text:#82590F; --school-bg:#FBF3E4;
+  --clin:#2B5F8E; --clin-bg:#EDF3F9;
+  --border:#E3E7ED; --border-strong:#CBD2DC;
+  --error:#A6463B; --error-bg:#FBEEEC;
+  --success-bg:#EAF4EF;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.14);
+  --scrim:rgba(15,23,42,.42);
+  --toast-bg:#1F2937; --toast-text:#FFFFFF;
+  --frame:#0C0F14;
+}
+.device[data-theme="dark"]{
+  --bg:#0F1218; --surface:#171B23; --surface-2:#1E232D; --surface-3:#262C38;
+  --text:#E8ECF2; --text-muted:#A9B2C1; --text-soft:#9AA4B4;
+  --primary:#3470AD; --primary-hover:#3E7CBB; --on-primary:#FFFFFF;
+  --primary-lighter:#16273A; --primary-light:#24425F; --primary-text:#93BDE9;
+  --diff-bg:#132538; --diff-accent:#6FA6E0; --diff-pill-bg:#1D3A5A; --diff-pill-text:#B5D3F3;
+  --match:#86C9AB; --match-bg:#16302A;
+  --home:#C7AEEA; --home-bg:#2A2238;
+  --school:#E0B25E; --school-text:#E8C27E; --school-bg:#33280F;
+  --clin:#93BDE9; --clin-bg:#16273A;
+  --border:#2A303C; --border-strong:#3A4252;
+  --error:#E79A90; --error-bg:#3A1F1C;
+  --success-bg:#16302A;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5);
+  --scrim:rgba(0,0,0,.6);
+  --toast-bg:#E8ECF2; --toast-text:#111827;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 20% 0%,#E7EEF7 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#F1ECF7 0%,transparent 55%),#EEF1F5;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.dark-page{background:radial-gradient(1200px 600px at 20% 0%,#1A2433 0%,transparent 60%),#0A0C10}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ============ Phone frame ============ */
+.stage{transform-origin:center center}
+.device{
+  width:390px;height:844px;border-radius:56px;position:relative;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  box-shadow:0 0 0 11px var(--frame),0 0 0 12px #39404D,0 40px 90px rgba(15,23,42,.35);
+  font-size:17px;line-height:26px;display:flex;flex-direction:column;
+}
+.device[dir="rtl"]{font-family:"Noto Naskh Arabic",Inter,system-ui,sans-serif}
+.device[dir="rtl"] .ltr-num{direction:ltr;unicode-bidi:isolate}
+.statusbar{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0;font-size:16px;font-weight:600;position:relative;direction:ltr}
+.island{position:absolute;left:50%;top:11px;width:122px;height:35px;background:#000;border-radius:20px;transform:translateX(-50%)}
+.sb-icons{display:flex;gap:6px;align-items:center}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:var(--text);opacity:.85;pointer-events:none;z-index:40}
+
+/* ============ App chrome ============ */
+.appbar{height:56px;flex:none;display:flex;align-items:center;gap:2px;padding:0 6px}
+.appbar .ttl{flex:1;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.iconbtn{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--text-muted);flex:none;transition:background .15s ease-out}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.langbtn{min-width:48px;height:48px;border-radius:12px;padding:0 10px;font-size:15px;font-weight:600;color:var(--text-muted);border:1px solid var(--border);background:var(--surface)}
+.langbtn:hover{color:var(--text)}
+.txtbtn{min-height:48px;padding:0 12px;border-radius:12px;font-weight:600;color:var(--primary-text);font-size:15px}
+.txtbtn:hover{background:var(--primary-lighter)}
+.flip{}
+.device[dir="rtl"] .flip{transform:scaleX(-1)}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 20px 28px;overscroll-behavior:contain;position:relative}
+.scroll.enter{animation:fadeIn .19s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.footer{flex:none;padding:12px 20px 30px;background:var(--bg);border-top:1px solid var(--border);display:flex;gap:12px;position:relative;z-index:5}
+.footer.col{flex-direction:column;gap:8px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
+[tabindex="-1"]:focus{outline:none}
+.device[data-theme="dark"] :focus-visible{outline-color:#93BDE9}
+
+/* ============ Type ============ */
+h1,.h1{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.015em}
+h2,.h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+.h3{font-size:17px;line-height:24px;font-weight:600}
+.small{font-size:15px;line-height:22px}
+.muted{color:var(--text-muted)}
+.it{font-style:italic}
+.strong{font-weight:600}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.row-flex{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.center{text-align:center}
+.eyebrow{font-size:15px;font-weight:600;color:var(--text-muted)}
+
+/* ============ Buttons ============ */
+.btn{min-height:52px;border-radius:12px;font-size:17px;font-weight:600;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:background .15s ease-out,border-color .15s ease-out,transform .1s ease-out;text-align:center;line-height:22px}
+.btn:active{transform:scale(.99)}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--surface);border:1px solid var(--border-strong);color:var(--text)}
+.btn-secondary:hover{background:var(--surface-2)}
+.btn-ghost{color:var(--primary-text);min-height:48px}
+.btn-ghost:hover{background:var(--primary-lighter)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.btn-auto{width:auto}
+.btn-compact{font-size:15px;padding:0 10px;gap:6px}
+.btn-sm{min-height:48px;font-size:15px;padding:0 14px;width:auto}
+.linkbtn{min-height:48px;display:inline-flex;align-items:center;gap:6px;color:var(--primary-text);font-weight:600;font-size:15px;padding:0 4px;border-radius:8px}
+.linkbtn:hover{text-decoration:underline}
+
+/* ============ Cards ============ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.card+.card{margin-top:12px}
+.card-tight{padding:12px 16px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primary-lighter);color:var(--primary-text);font-weight:700;font-size:16px;flex:none;border:1px solid var(--primary-light)}
+.av.lg{width:64px;height:64px;font-size:22px}
+.stu{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.stu-n{font-weight:600;line-height:22px}
+
+/* ============ Labels / pills ============ */
+.lbl{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.lbl-home{color:var(--home);background:var(--home-bg)}
+.lbl-school{color:var(--school-text);background:var(--school-bg)}
+.lbl-clin{color:var(--clin);background:var(--clin-bg)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 12px;border-radius:999px;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pill-match{background:var(--match-bg);color:var(--match)}
+.pill-diff{background:var(--diff-pill-bg);color:var(--diff-pill-text)}
+.pill-neutral{background:var(--surface-2);color:var(--text-muted)}
+.pill-primary{background:var(--primary-lighter);color:var(--primary-text)}
+.pill-done{background:var(--match-bg);color:var(--match)}
+.neq{font-size:17px;font-weight:700;line-height:1}
+
+/* ============ Form fields ============ */
+.field{display:block;margin-top:16px}
+.field-l{display:block;font-size:15px;line-height:22px;font-weight:600;margin-bottom:6px}
+.input,.textarea{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);padding:12px 16px;font-size:17px;line-height:24px;transition:border-color .15s ease-out,box-shadow .15s ease-out}
+.textarea{resize:vertical;min-height:120px;display:block}
+.input:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-lighter)}
+.input::placeholder,.textarea::placeholder{color:var(--text-soft)}
+.field.err .input{border-color:var(--error)}
+.err-msg{display:flex;gap:8px;align-items:flex-start;color:var(--error);font-size:15px;line-height:22px;margin-top:8px;font-weight:500}
+.pinwrap{position:relative}
+.pinwrap .input{padding-inline-end:96px;letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.pinwrap .showbtn{position:absolute;inset-inline-end:4px;top:2px;min-height:48px;padding:0 12px;border-radius:10px;font-weight:600;font-size:15px;color:var(--primary-text);display:inline-flex;align-items:center;gap:6px}
+.counter{font-size:15px;color:var(--text-muted);text-align:end;margin-top:6px}
+.hint{font-size:15px;line-height:22px;color:var(--text-muted)}
+.note-info{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--primary-lighter);color:var(--text);font-size:15px;line-height:22px}
+.note-info .ic{color:var(--primary-text);flex:none;margin-top:1px}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:var(--text-muted)}
+.privacy .ic{flex:none;color:var(--match);margin-top:1px}
+
+/* ============ Radio cards & chips ============ */
+fieldset{border:0;min-width:0}
+legend{width:100%;padding:0}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.opt{display:block;position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt-b{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--border-strong);background:var(--surface);transition:border-color .15s ease-out,background .15s ease-out;cursor:pointer}
+.opt-b:hover{border-color:var(--primary)}
+.opt input:checked+.opt-b{border-color:var(--primary);background:var(--primary-lighter);box-shadow:inset 0 0 0 1px var(--primary)}
+.opt input:focus-visible+.opt-b{outline:2px solid var(--primary);outline-offset:2px}
+.opt input:disabled+.opt-b{opacity:.45;cursor:not-allowed}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border-strong);display:grid;place-items:center;flex:none;color:transparent;transition:all .15s ease-out}
+.box{border-radius:7px}
+.opt input:checked+.opt-b .dot{background:var(--primary);border-color:var(--primary);color:#fff}
+.opt-t{flex:1;font-weight:500}
+.opt.secondary .opt-b{min-height:48px;border-style:dashed;background:transparent}
+.meter{display:inline-flex;gap:3px;align-items:flex-end;flex:none}
+.meter i{width:5px;border-radius:2px;background:var(--border-strong)}
+.meter i:nth-child(1){height:6px}.meter i:nth-child(2){height:9px}.meter i:nth-child(3){height:12px}.meter i:nth-child(4){height:15px}.meter i:nth-child(5){height:18px}
+.meter i.on{background:var(--text-muted)}
+.opt input:checked+.opt-b .meter i.on{background:var(--primary)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{position:relative;display:inline-block}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip-b{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border-strong);background:var(--surface);font-weight:500;cursor:pointer;transition:all .15s ease-out}
+.chip-b .ic{display:none}
+.chip input:checked+.chip-b{border-color:var(--primary);background:var(--primary-lighter);color:var(--primary-text);box-shadow:inset 0 0 0 1px var(--primary)}
+.chip input:checked+.chip-b .ic{display:inline}
+.chip input:focus-visible+.chip-b{outline:2px solid var(--primary);outline-offset:2px}
+.chip input:disabled+.chip-b{opacity:.45;cursor:not-allowed}
+.seg{display:flex;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px;border:1px solid var(--border)}
+.seg .chip{flex:1}
+.seg .chip-b{width:100%;justify-content:center;border:0;border-radius:10px;background:transparent;padding:0 10px;font-size:15px;font-weight:600;color:var(--text-muted);text-align:center;line-height:20px}
+.seg .chip input:checked+.chip-b{background:var(--surface);color:var(--text);box-shadow:var(--shadow);border:0}
+.seg .chip-b .ic{display:none!important}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters .chip-b{min-height:48px;font-size:15px;font-weight:600;padding:0 16px}
+
+/* ============ Progress ============ */
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--text-muted);font-weight:500;min-height:24px}
+.saved{display:inline-flex;align-items:center;gap:4px;color:var(--match);font-size:15px;font-weight:500}
+.progress{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:8px}
+.progress>span{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .2s ease-out}
+.qtitle{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.015em;outline:none}
+.goalq{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--primary)}
+.goalq q{quotes:none;display:block;font-weight:500;margin-top:4px}
+
+/* ============ Comparison ============ */
+.summary-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:17px;font-weight:600}
+.summary-line .sep{color:var(--text-soft)}
+.helper{display:flex;gap:10px;align-items:flex-start;padding:12px 8px 12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:15px;line-height:22px;color:var(--text)}
+.helper .ic{flex:none;color:var(--diff-accent);margin-top:2px}
+.helper .iconbtn{margin:-10px 0 -10px auto}
+.qrow{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px 16px;margin-top:12px;box-shadow:var(--shadow)}
+.qrow.diff{background:var(--diff-bg);border-color:transparent;border-inline-start:4px solid var(--diff-accent);padding-inline-start:14px}
+.qrow.na{opacity:.72}
+.qrow-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.qnum{font-size:15px;color:var(--text-muted);font-weight:600}
+.qshort{font-size:17px;line-height:24px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.cols>div{min-width:0}
+.cv{margin-top:8px;font-weight:500;display:flex;flex-direction:column;gap:6px;align-items:flex-start;word-break:break-word}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags.v{flex-direction:column;align-items:flex-start}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:15px;line-height:20px;font-weight:500}
+.qrow.diff .tag{background:var(--surface)}
+.both{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px dashed var(--border-strong)}
+.both-l{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--text-muted)}
+.both-mark{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--text-muted);padding-inline-start:4px;border-inline-start:1px solid var(--border-strong);margin-inline-start:2px}
+.notes{margin-top:12px;border-top:1px solid color-mix(in srgb,var(--diff-accent) 25%,transparent);padding-top:6px}
+.note-card{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);margin-top:8px;font-size:15px;line-height:22px}
+.note-card .lbl{margin-bottom:6px}
+.q15card{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);margin-top:12px}
+.q15card p{margin-top:8px;white-space:pre-wrap}
+.allmatch{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--match-bg);color:var(--text)}
+.allmatch .ic{color:var(--match);flex:none}
+.tbl-wrap{overflow-x:auto;margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
+.tbl{border-collapse:collapse;min-width:600px;width:100%;font-size:15px;line-height:22px}
+.tbl th,.tbl td{text-align:start;padding:12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl thead th{background:var(--surface-2);font-weight:600;color:var(--text-muted);position:sticky;top:0}
+.tbl tr.diff td{background:var(--diff-bg)}
+.tbl tr.diff td:first-child{box-shadow:inset 4px 0 0 var(--diff-accent)}
+.device[dir="rtl"] .tbl tr.diff td:first-child{box-shadow:inset -4px 0 0 var(--diff-accent)}
+.tbl td:first-child,.tbl th:first-child{position:sticky;inset-inline-start:0;background:inherit;z-index:1}
+.tbl tbody td:first-child{background:var(--surface);font-weight:600}
+.tbl tr.diff td:first-child{background:var(--diff-bg)}
+
+/* ============ Status / home ============ */
+.status-card{padding:18px}
+.status-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.banner{display:flex;gap:12px;align-items:center;padding:12px 8px 12px 16px;border-radius:14px;background:var(--diff-bg);border-inline-start:4px solid var(--diff-accent);margin-bottom:12px}
+.banner .ic{color:var(--diff-accent);flex:none}
+.steps{list-style:none;display:flex;flex-direction:column;gap:0;margin-top:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:14px}
+.steps li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:2px;width:2px;background:var(--border)}
+.steps .sd{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border-strong);position:relative;z-index:1}
+.steps li.done .sd{background:var(--match-bg);color:var(--match);border-color:transparent}
+.steps li.now .sd{background:var(--primary);color:#fff;border-color:transparent}
+.steps .st{font-size:15px;line-height:22px;padding-top:3px}
+.plan-card{border:1px solid var(--border);border-top:4px solid var(--match);}
+.plan-goal{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:500}
+.plan-goal .n{width:26px;height:26px;border-radius:8px;background:var(--match-bg);color:var(--match);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.statrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.statrow:last-child{border-bottom:0;padding-bottom:0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv .card{margin:0}
+
+/* ============ Review list ============ */
+.rv{list-style:none;margin-top:16px}
+.rv li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border)}
+.rv .rq{font-size:15px;color:var(--text-muted);font-weight:500;line-height:22px}
+.rv .ra{font-weight:600;margin-top:2px;word-break:break-word}
+.lockbar{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:15px;line-height:22px;color:var(--text)}
+
+/* ============ Summary (clinician) ============ */
+.secnav{position:sticky;top:-8px;z-index:6;background:var(--bg);margin:-8px -20px 0;padding:8px 20px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font-size:15px;font-weight:600;white-space:nowrap;color:var(--text-muted);flex:none}
+.secnav button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.sec{padding-top:24px;scroll-margin-top:64px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sec-n{width:28px;height:28px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.pcol{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px}
+.pcol .tags{margin-top:10px}
+.goalcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px}
+.prep-label{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:15px;line-height:22px;font-weight:600;margin-top:10px}
+.prep-label .ic{flex:none;margin-top:1px;color:var(--text-muted)}
+.sharestate{display:inline-flex;align-items:center;gap:6px}
+
+/* ============ Meeting view ============ */
+.meeting{font-size:20px;line-height:30px}
+.meeting .qshort{font-size:20px;line-height:28px}
+.meeting .small,.meeting .hint,.meeting .tag,.meeting .lbl,.meeting .pill,.meeting .note-card{font-size:17px;line-height:24px}
+.meeting h1{font-size:30px;line-height:36px}
+.meeting h2{font-size:23px;line-height:30px}
+.meeting .muted{color:var(--text)}
+.meeting .qrow{border:1.5px solid var(--border-strong)}
+.meeting .qrow.diff{border-color:transparent;border-inline-start:5px solid var(--diff-accent)}
+.mtabs{display:flex;gap:4px;overflow-x:auto;padding:0 16px;border-bottom:1px solid var(--border);flex:none;scrollbar-width:none;background:var(--bg)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{min-height:48px;padding:0 12px;font-weight:600;font-size:15px;color:var(--text-muted);border-bottom:3px solid transparent;white-space:nowrap;flex:none;border-radius:0}
+.mtab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--primary)}
+.people{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* ============ Sheet & toast ============ */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:30;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 20px 36px;box-shadow:var(--shadow-lg);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--border-strong);margin:0 auto 16px}
+.toast{position:absolute;left:20px;right:20px;bottom:112px;z-index:35;background:var(--toast-bg);color:var(--toast-text);border-radius:14px;padding:14px 16px;font-size:15px;line-height:22px;font-weight:500;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow-lg);animation:up .2s ease-out}
+.toast .ic{flex:none;margin-top:1px}
+
+/* ============ Illustrations ============ */
+.hero{display:block;margin:4px auto 0;max-width:300px}
+.thanks-ic{width:88px;height:88px;border-radius:28px;display:grid;place-items:center;margin:28px auto 0;background:var(--home-bg);color:var(--home)}
+.thanks-ic.school{background:var(--school-bg);color:var(--school-text)}
+.feat{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.feat li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.feat .fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--surface);border:1px solid var(--border);color:var(--primary-text)}
+.rolecard{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:16px;border-radius:16px;background:var(--surface);border:1.5px solid var(--border);box-shadow:var(--shadow);min-height:84px;transition:border-color .15s ease-out}
+.rolecard:hover{border-color:var(--primary)}
+.rolecard+.rolecard{margin-top:12px}
+.rolecard .ri{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ri.home{background:var(--home-bg);color:var(--home)}
+.ri.school{background:var(--school-bg);color:var(--school-text)}
+.ri.clin{background:var(--clin-bg);color:var(--clin)}
+.demo-fill{margin-top:24px;padding:12px;border-radius:14px;border:1px dashed var(--border-strong)}
+.demo-fill .chip-b{min-height:44px;font-size:15px}
+
+/* ============ Demo controls (outside phone) ============ */
+.demo-pill{position:fixed;top:16px;right:16px;z-index:100;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:#111827;color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12)}
+.demo-pill .tag-d{font-size:11px;letter-spacing:.04em;background:#F5B544;color:#111;border-radius:6px;padding:3px 6px}
+.demo-panel{position:fixed;top:68px;right:16px;z-index:101;width:340px;max-height:calc(100vh - 88px);overflow:auto;background:#fff;color:#1F2937;border-radius:18px;box-shadow:0 20px 50px rgba(15,23,42,.25);border:1px solid #E3E7ED;padding:16px;font:14px/20px Inter,system-ui,sans-serif}
+.demo-panel h3{font-size:12px;font-weight:700;color:#5B6472;margin:14px 0 6px;letter-spacing:.02em}
+.demo-panel .dp-row{display:flex;gap:6px;flex-wrap:wrap}
+.demo-panel .dbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #CBD2DC;background:#fff;font-weight:600;font-size:13px;color:#1F2937}
+.demo-panel .dbtn.on{background:#1F2937;color:#fff;border-color:#1F2937}
+.demo-panel .dbtn:hover{border-color:#2B5F8E}
+.demo-panel select{width:100%;min-height:40px;border-radius:10px;border:1px solid #CBD2DC;padding:0 10px;background:#fff;font-size:13px}
+.demo-panel .dnote{color:#5B6472;font-size:12px;line-height:18px;margin-top:6px}
+.demo-panel .dhead{display:flex;justify-content:space-between;align-items:center}
+.demo-panel .dhead strong{font-size:15px}
+@media (max-width:460px){
+  body{display:block;overflow:auto}
+  .stage{transform:none!important}
+  .device{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  .statusbar,.home-ind{display:none}
+  .footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .demo-pill{top:40%;bottom:auto;right:0;border-radius:10px 0 0 10px;padding:10px 6px;min-height:0;font-size:11px;writing-mode:vertical-rl;opacity:.85}.demo-pill .tag-d{display:none}
+  .demo-panel{top:auto;bottom:16px;right:8px;left:8px;width:auto;max-height:70vh}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="device" id="device" lang="en" dir="ltr" data-theme="light"></div></div>
+<button class="demo-pill" id="demoPill" aria-expanded="false" aria-controls="demoPanel"><span class="tag-d">TEST</span> Demo controls</button>
+<div class="demo-panel" id="demoPanel" hidden role="dialog" aria-label="Demo controls"></div>
+<noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
+
+<script>
+/* =====================================================================
+   BEFORE WE MEET — clickable prototype. All state in memory, no storage.
+   ===================================================================== */
+
+/* ---------- Icons (24px stroke set, Remix-like) ---------- */
+const IC={
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ next:'<path d="M9 6l6 6-6 6"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ home:'<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+ school:'<path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6.5 11.5V16c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.5"/><path d="M21.5 9.5V15"/>',
+ clin:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9z"/><path d="M12 17s-3.2-1.9-3.2-3.9a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2-3.2 3.9-3.2 3.9z"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+ shield:'<path d="M12 3l8 3v5.5c0 4.6-3.4 8.6-8 9.5-4.6-.9-8-4.9-8-9.5V6l8-3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ note:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/>',
+ table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 15h17M9.5 4.5v15"/>',
+ cards:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>',
+ logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+ leaf:'<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/>',
+ hourglass:'<path d="M7 3h10M7 21h10"/><path d="M8 3v3.5a4 4 0 0 0 1.5 3.1L12 12l2.5-2.4A4 4 0 0 0 16 6.5V3"/><path d="M8 21v-3.5a4 4 0 0 1 1.5-3.1L12 12l2.5 2.4a4 4 0 0 1 1.5 3.1V21"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4V5z"/>',
+ mug:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
+};
+const FLIP=new Set(['back','next','logout','send']);
+function ic(n,s=20,cls=''){return `<svg class="ic ${FLIP.has(n)?'flip':''} ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- i18n (EN full; اردو for login screens, Q1, shared chrome) ---------- */
+const T={
+en:{appName:'Before We Meet',tagline:'Share how things are going, before we meet.',
+ welcomeSub:'A short monthly check-in for parents and teachers, so everyone arrives at the meeting with the same picture.',
+ getStarted:'Get started',w1:'About 4 minutes, on your phone',w2:'Your answers stay private until both are in',w3:'One shared plan, agreed together',
+ chooseRole:'Who are you?',chooseRoleSub:'Choose your role. This decides which questions you see.',
+ rParent:'Parent / Caregiver',rParentD:'Tell us about home',rTeacher:'Teacher',rTeacherD:'Tell us about school',rClin:'Clinician',rClinD:'Prepare for the meeting',
+ findTitle:'Find the student',findSub:'Enter the details from your invitation.',fName:"Student's name",fRoll:'Roll number',fPin:'PIN (4 digits)',
+ show:'Show',hide:'Hide',cont:'Continue',privacyLogin:"Only the student's parent, teacher and clinician can see these answers.",
+ errNotFound:"We couldn't find that student. Please check the roll number.",errPin:"That PIN doesn't match. Please check it and try again.",
+ errName:"Please enter the student's name.",errRoll:'Please enter the roll number.',errPinEmpty:'Please enter the 4-digit PIN.',
+ pinHelp:'You can paste your PIN. Forgotten it? Ask the school office.',
+ qOf:'Question {n} of {total}',saveContinue:'Save and continue',back:'Back',saveExit:'Save and exit',saved:'Saved',saving:'Saving…',
+ lastGoal:"Goal from our last meeting",atHome:'at home',atSchool:'at school',AtHome:'At home',AtSchool:'At school',home:'Home',school:'School',
+ match:'Match',different:'Different',tried_lot:'Tried a lot',tried_little:'Tried a little',tried_none:'Not tried yet',
+ sc_rarely:'Rarely',sc_sometimes:'Sometimes',sc_half:'About half the time',sc_often:'Often',sc_always:'Almost always',sc_notsure:'Not sure',
+ reviewAnswers:'Review my answers',chooseToContinue:'Choose an answer to continue. “Not sure” is fine too.',
+ q1hint:'There are no wrong answers. Your honest view helps the team plan.',switchLang:'Switch language',toggleTheme:'Switch light or dark mode',
+ demoTry:'Demo only · tap to fill a test student'},
+ur:{appName:'ملاقات سے پہلے',tagline:'ملاقات سے پہلے بتائیں کہ سب کیسا چل رہا ہے۔',
+ welcomeSub:'والدین اور اساتذہ کے لیے ایک مختصر ماہانہ جائزہ، تاکہ ملاقات میں سب کے سامنے ایک جیسی تصویر ہو۔',
+ getStarted:'شروع کریں',w1:'تقریباً 4 منٹ، آپ کے فون پر',w2:'دونوں کے جواب آنے تک آپ کے جواب نجی رہتے ہیں',w3:'ایک مشترکہ منصوبہ، مل کر طے کیا گیا',
+ chooseRole:'آپ کون ہیں؟',chooseRoleSub:'اپنا کردار منتخب کریں۔ اسی سے طے ہوگا کہ آپ کو کون سے سوال نظر آئیں گے۔',
+ rParent:'والدین / سرپرست',rParentD:'ہمیں گھر کے بارے میں بتائیں',rTeacher:'استاد',rTeacherD:'ہمیں اسکول کے بارے میں بتائیں',rClin:'معالج',rClinD:'ملاقات کی تیاری کریں',
+ findTitle:'طالب علم تلاش کریں',findSub:'اپنے دعوت نامے میں دی گئی تفصیلات درج کریں۔',fName:'طالب علم کا نام',fRoll:'رول نمبر',fPin:'پن (4 ہندسے)',
+ show:'دکھائیں',hide:'چھپائیں',cont:'جاری رکھیں',privacyLogin:'یہ جوابات صرف طالب علم کے والدین، استاد اور معالج دیکھ سکتے ہیں۔',
+ errNotFound:'ہمیں یہ طالب علم نہیں ملا۔ براہ کرم رول نمبر چیک کریں۔',errPin:'یہ پن درست نہیں ہے۔ براہ کرم چیک کر کے دوبارہ کوشش کریں۔',
+ errName:'براہ کرم طالب علم کا نام درج کریں۔',errRoll:'براہ کرم رول نمبر درج کریں۔',errPinEmpty:'براہ کرم 4 ہندسوں کا پن درج کریں۔',
+ pinHelp:'آپ اپنا پن پیسٹ کر سکتے ہیں۔ بھول گئے؟ اسکول آفس سے پوچھیں۔',
+ qOf:'سوال {n} از {total}',saveContinue:'محفوظ کریں اور آگے بڑھیں',back:'واپس',saveExit:'محفوظ کر کے باہر',saved:'محفوظ ہو گیا',saving:'محفوظ ہو رہا ہے…',
+ lastGoal:'پچھلی ملاقات کا ہدف',atHome:'گھر پر',atSchool:'اسکول میں',AtHome:'گھر پر',AtSchool:'اسکول میں',home:'گھر',school:'اسکول',
+ match:'یکساں',different:'مختلف',tried_lot:'بہت آزمایا',tried_little:'تھوڑا آزمایا',tried_none:'ابھی نہیں آزمایا',
+ sc_rarely:'بہت کم',sc_sometimes:'کبھی کبھی',sc_half:'تقریباً آدھا وقت',sc_often:'اکثر',sc_always:'تقریباً ہمیشہ',sc_notsure:'یقین نہیں',
+ reviewAnswers:'اپنے جوابات دیکھیں',chooseToContinue:'آگے بڑھنے کے لیے ایک جواب منتخب کریں۔ “یقین نہیں” بھی ٹھیک ہے۔',
+ q1hint:'کوئی جواب غلط نہیں۔ آپ کی سچی رائے ٹیم کو منصوبہ بنانے میں مدد دیتی ہے۔',switchLang:'زبان تبدیل کریں',toggleTheme:'روشن یا تاریک موڈ',
+ demoTry:'صرف ڈیمو · ٹیسٹ طالب علم بھرنے کے لیے ٹیپ کریں'}
+};
+function t(k,v={}){let s=(T[S.lang]&&T[S.lang][k])??T.en[k]??k;for(const x in v)s=s.replace('{'+x+'}',v[x]);return s}
+
+/* ---------- The 15 questions (brief §9) ---------- */
+const SCALE=['rarely','sometimes','half','often','always'];
+const Q=[
+ {id:'q1',type:'single',short:"Tried last month's goal",text:'Over the last 4 weeks, how much did you try the goal from our last meeting {setting}?',ur:'پچھلے 4 ہفتوں میں، آپ نے {setting} ہماری پچھلی ملاقات کا ہدف کتنا آزمایا؟',opts:['lot','little','none']},
+ {id:'q2',type:'multi',short:'What made it hard to try',text:'What made it hard to try?',hint:'Choose all that apply.',opts:[['time','Not enough time'],['how','Not sure how to do it'],['unwell','{name} was unwell or tired'],['routine','Routine changed'],['interest',"{name} wasn't interested"],['other','Other']]},
+ {id:'q3',type:'scale',short:'Calm and settled',text:'How often did {name} seem calm and settled {setting}?'},
+ {id:'q4',type:'scale',short:'Letting you know their needs',text:'How often did {name} let you know what they needed?',hint:'Any way counts: words, signs, pictures, a device or gestures.'},
+ {id:'q5',type:'scale',short:'Managing changes and transitions',text:'How often did {name} manage changes in routine or moving between activities?'},
+ {id:'q6',type:'scale',short:'Enjoying being with others',text:'How often did {name} enjoy being with other people?',hint:'For example family, classmates or friends.'},
+ {id:'q7',type:'scale',short:'Staying with a task they care about',text:'How often could {name} stay with a task they cared about?'},
+ {id:'q8',type:'scale',short:'Noise, light or textures felt too much',text:'How often did noise, light, crowds or textures feel too much for {name}?',hint:'For this one, a higher answer means more support may help. There is no right answer.'},
+ {id:'q9',type:'scale',short:'Calming down with usual support',text:'When upset, how often could {name} calm down with the usual support?'},
+ {id:'q10',type:'scale',short:'Everyday tasks on their own',text:'How often did {name} do everyday tasks on their own?',hint:'For example eating, dressing or packing their bag.'},
+ {id:'q11',type:'scale',short:'Good energy',text:'How often did {name} seem to have good energy {setting}?'},
+ {id:'q12',type:'multi',short:'Strengths noticed',text:'What strengths did you notice in {name} this month?',hint:'Choose all that apply.',opts:[['curious','Curious'],['kind','Kind / caring'],['memory','Good memory'],['creative','Creative'],['interests','Focused on interests'],['funny','Funny'],['helpful','Helpful'],['tries','Tries hard'],['other','Other']]},
+ {id:'q13',type:'multi',max:2,short:'How skills seem since last meeting',text:"Since our last meeting, how do {name}'s skills seem {setting}?",hint:'Choose up to 2.',opts:[['gaining','Gaining new skills'],['more','Using skills more often'],['same','About the same'],['weaker','Some skills seem weaker'],['early','Too early to tell']]},
+ {id:'q14',type:'single',short:'How this month has been',text:'Overall, how has this month been {setting}?',opts:[['easier','Easier than last month'],['same','About the same'],['harder','Harder than last month']]},
+ {id:'q15',type:'text',short:'Anything else for the team',text:"Anything else you'd like the team to know?",hint:'Optional. For example a change at home or school, something that worked well, or a worry.'}
+];
+const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
+
+/* ---------- Seed data (brief §10) ---------- */
+function seed(){
+ const now=Date.now();
+ return {
+  students:{
+   ali:{id:'ali',name:'Ali Raza',first:'Ali',firstUr:'علی',roll:'1024',pin:'1234',initials:'AR',
+    lastGoal:"Ali will use 2-word requests (e.g. ‘more juice’) during snack time, with a picture card if needed.",
+    lastGoalUr:'علی اسنیک کے وقت دو لفظوں والی درخواستیں استعمال کرے گا (جیسے ‘اور جوس’)، ضرورت ہو تو تصویری کارڈ کے ساتھ۔',
+    lastMeeting:'31 Oct',nextMeeting:'5 Dec',parent:{name:'Ayesha'},teacher:{name:'Mr. Usman'},clin:{name:'Dr. Sana',full:'Dr. Sana Malik',role:'Clinical Psychologist'}},
+   fatima:{id:'fatima',name:'Fatima Noor',first:'Fatima',firstUr:'فاطمہ',roll:'1031',pin:'1234',initials:'FN',
+    lastGoal:"Fatima will ask for help with a short phrase (‘help please’) during group work.",
+    lastMeeting:'4 Nov',nextMeeting:'9 Dec',parent:{name:'Saima'},teacher:{name:'Ms. Rabia'},clin:{name:'Ms. Hina',full:'Ms. Hina Shah',role:'Speech Therapist'}},
+   hamza:{id:'hamza',name:'Hamza Khan',first:'Hamza',firstUr:'حمزہ',roll:'1045',pin:'1234',initials:'HK',
+    lastGoal:'Hamza will move between activities with a 2-minute warning and a visual timer.',
+    lastMeeting:'7 Nov',nextMeeting:'12 Dec',parent:{name:'Imran'},teacher:{name:'Mr. Usman'},clin:{name:'Dr. Sana',full:'Dr. Sana Malik',role:'Clinical Psychologist'}}
+  },
+  checkins:{
+   'ali:parent':{status:'submitted',submittedAt:'26 Nov',lastQ:'q15',answers:{q1:'little',q2:['time','routine'],q3:'often',q4:'often',q5:'sometimes',q6:'often',q7:'often',q8:'sometimes',q9:'often',q10:'sometimes',q11:'often',q12:['curious','memory','interests','funny'],q13:['weaker'],q14:'same',
+     q15:"Ali has been asking for juice with ‘more juice’ and his picture card most evenings. Mornings are harder because we rush to catch the bus, so we rarely practise then. He was unwell for a few days in the second week and was very tired afterwards. His grandmother has started using the picture cards with him too, which he seems to like."}},
+   'ali:teacher':{status:'submitted',submittedAt:'27 Nov',lastQ:'q15',answers:{q1:'lot',q3:'often',q4:'often',q5:'sometimes',q6:'often',q7:'often',q8:'often',q9:'often',q10:'sometimes',q11:'often',q12:['curious','memory','helpful','tries'],q13:['gaining'],q14:'same',
+     q15:"Ali used his picture card at snack time almost every day this month, and twice said ‘more juice’ without it. The class moved rooms for exams in week three, which was loud and busy for him."}},
+   'fatima:parent':{status:'submitted',submittedAt:'24 Nov',lastQ:'q15',answers:{q1:'lot',q3:'often',q4:'sometimes',q5:'half',q6:'often',q7:'sometimes',q8:'half',q9:'often',q10:'often',q11:'often',q12:['kind','creative','helpful'],q13:['more'],q14:'easier',q15:''}},
+   'fatima:teacher':{status:'in_progress',lastQ:'q7',answers:{q1:'lot',q3:'sometimes',q4:'sometimes',q5:'half',q6:'often'}},
+   'hamza:parent':{status:'not_started',lastQ:null,answers:{}},
+   'hamza:teacher':{status:'not_started',lastQ:null,answers:{}}
+  },
+  notes:{ali:{
+   q1:{parent:'',teacher:'We practised at snack time every day with the whole class.'},
+   q8:{parent:'Home is quieter. We keep the TV low and he has his own corner.',teacher:'Exam week in a new, bigger room was very loud.'},
+   q13:{parent:'He was unwell for a few days and stopped using some words he had started using. He seems to be picking them up again this week, especially at bedtime when things are calm.',teacher:''}
+  }},
+  prep:{
+   ali:{roleTag:'Clinical Psychologist',shared:false,savedAt:now-120000,
+    remarks:'Home and school agree on most areas, which is a strong base. The differences cluster around sensory load (Q8) and practice of the snack-time goal (Q1). The exam-week room change likely explains more sensory overload at school. At home, rushed mornings may be limiting practice time; ',
+    goals:['Ali will use 2-word requests at snack time at school and at breakfast at home, with his picture card available.']},
+   fatima:{roleTag:'Speech Therapist',shared:false,savedAt:null,remarks:'',goals:[]},
+   hamza:{roleTag:'Clinical Psychologist',shared:false,savedAt:null,remarks:'',goals:[]}
+  },
+  plans:{},
+  bannerOff:{}
+ };
+}
+
+/* ---------- App state ---------- */
+const S={
+ lang:'en',theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light',
+ route:{name:'welcome',params:{}},hist:[],session:{role:null,sid:null},
+ login:{name:'',roll:'',pin:'',show:false},loginErr:null,
+ sheet:null,toast:null,focusId:null,
+ ui:{filter:'all',mFilter:'diff',view:'cards',helperOff:false,open:{},exp:{},mTab:0,qErr:false,planDraft:null,mNotes:'',planEditing:false,goalErr:false},
+ data:seed()
+};
+
+/* ---------- Helpers ---------- */
+const stu=(sid=S.session.sid)=>S.data.students[sid];
+const ck=(sid,role)=>S.data.checkins[sid+':'+role];
+const myCk=()=>ck(S.session.sid,S.session.role);
+const otherRole=r=>r==='parent'?'teacher':'parent';
+const bothIn=(sid=S.session.sid)=>ck(sid,'parent').status==='submitted'&&ck(sid,'teacher').status==='submitted';
+const sname=(s=stu())=>S.lang==='ur'&&s.firstUr?s.firstUr:s.first;
+const asked=a=>a.q1==='little'||a.q1==='none';
+const visQs=a=>Q.filter(q=>q.id!=='q2'||asked(a));
+const personName=(sid,role)=>role==='clinician'?stu(sid).clin.name:stu(sid)[role].name;
+const settingWord=role=>role==='teacher'?t('atSchool'):t('atHome');
+function fillQ(str,role,s=stu()){return str.replace(/\{name\}/g,sname(s)).replace(/\{setting\}/g,settingWord(role))}
+function qText(q,role){return fillQ(S.lang==='ur'&&q.ur?q.ur:q.text,role)}
+function optLabel(q,key){
+ if(q.id==='q1')return t('tried_'+key);
+ if(q.type==='scale')return t('sc_'+key);
+ const o=(q.opts||[]).find(o=>o[0]===key);return o?fillQ(o[1],'parent'):key;
+}
+function posOf(a,qid){const v=visQs(a);return {n:v.findIndex(q=>q.id===qid)+1,total:v.length}}
+function isAnswered(q,a){const v=a[q.id];if(q.type==='text')return true;if(q.type==='multi')return Array.isArray(v)&&v.length>0;return v!=null&&v!==''}
+function firstUnanswered(a){return visQs(a).find(q=>q.type!=='text'&&!isAnswered(q,a))}
+function ansPlain(q,a){
+ const v=a[q.id];
+ if(q.type==='text')return v&&v.trim()?v:'No comment added';
+ if(!isAnswered(q,a))return 'Not answered';
+ if(q.type==='multi')return v.map(k=>k==='other'&&a[q.id+'_other']?'Other: '+a[q.id+'_other']:optLabel(q,k)).join(', ');
+ return optLabel(q,v);
+}
+function ctxLabel(role,size=16){return role==='teacher'?`<span class="lbl lbl-school">${ic('school',size)}${t('AtSchool')}</span>`:`<span class="lbl lbl-home">${ic('home',size)}${t('AtHome')}</span>`}
+const homeLbl=()=>`<span class="lbl lbl-home">${ic('home',16)}${t('home')}</span>`;
+const schoolLbl=()=>`<span class="lbl lbl-school">${ic('school',16)}${t('school')}</span>`;
+const pillMatch=(muted)=>`<span class="pill ${muted?'pill-neutral':'pill-match'}">${ic('check',16)}${t('match')}</span>`;
+const pillDiff=()=>`<span class="pill pill-diff"><span class="neq" aria-hidden="true">≠</span>${t('different')}</span>`;
+function meter(k){const n=SCALE.indexOf(k)+1;if(!n)return '';return `<span class="meter" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`}
+function stuStrip(role){const s=stu();return `<div class="stu">${`<span class="av" aria-hidden="true">${s.initials}</span>`}<div class="grow"><div class="stu-n">${esc(S.lang==='ur'&&s.firstUr?s.firstUr:s.name)}</div><div class="small muted">Roll <span class="ltr-num">${s.roll}</span></div></div>${role?ctxLabel(role):''}</div>`}
+function relTime(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<1?'just now':m===1?'1 min ago':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function clamp(text,key,max=160){
+ if(!text)return '';
+ if(text.length<=max||S.ui.exp[key])return `<span dir="auto">${esc(text)}</span>${text.length>max?` <button class="linkbtn" data-act="exp" data-k="${key}" aria-expanded="true">Show less</button>`:''}`;
+ return `<span dir="auto">${esc(text.slice(0,max).replace(/\s+\S*$/,''))}…</span> <button class="linkbtn" data-act="exp" data-k="${key}" aria-expanded="false">Show more</button>`;
+}
+
+/* ---------- Comparison engine (brief §9 logic) ---------- */
+function setEq(a=[],b=[]){return a.length===b.length&&a.every(x=>b.includes(x))}
+function compareRows(sid){
+ const P=ck(sid,'parent').answers,Tt=ck(sid,'teacher').answers;
+ return Q.filter(q=>q.id!=='q15').map(q=>{
+  if(q.id==='q2'){
+   const pa=asked(P),ta=asked(Tt);
+   if(!pa&&!ta)return {q,na:true,status:'match',counted:false};
+   if(pa!==ta)return {q,pNot:!pa,tNot:!ta,status:'diff',counted:true};
+   return {q,status:setEq(P.q2,Tt.q2)?'match':'diff',counted:true};
+  }
+  if(q.type==='multi')return {q,status:setEq(P[q.id],Tt[q.id])?'match':'diff',counted:true};
+  return {q,status:P[q.id]===Tt[q.id]?'match':'diff',counted:true};
+ });
+}
+function counts(sid){const r=compareRows(sid).filter(x=>x.counted);return {diff:r.filter(x=>x.status==='diff').length,match:r.filter(x=>x.status==='match').length,total:r.length}}
+
+/* ---------- Navigation ---------- */
+let lastKey='';
+function go(name,params={}){S.hist.push(S.route);S.route={name,params};S.ui.qErr=false;render()}
+function rep(name,params={}){S.route={name,params};S.ui.qErr=false;render()}
+function back(){if(S.hist.length){S.route=S.hist.pop();S.ui.qErr=false;render()}}
+function root(name,params={}){S.hist=[];S.route={name,params};S.ui.qErr=false;render()}
+function homeRoute(){return S.session.role==='clinician'?'overview':'home'}
+function toast(msg,icon='check'){S.toast={msg,icon,id:Date.now()};render();const id=S.toast.id;setTimeout(()=>{if(S.toast&&S.toast.id===id){S.toast=null;const el=document.getElementById('toast');if(el)el.remove()}},3400)}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+const SCR={};
+
+/* S01 Welcome */
+SCR.welcome=()=>({title:'',noBack:true,body:`
+ <svg class="hero" viewBox="0 0 300 190" role="img" aria-label="Three overlapping circles for home, school and clinician">
+  <circle cx="110" cy="80" r="62" fill="var(--home-bg)" stroke="var(--home)" stroke-opacity=".35" stroke-width="1.5"/>
+  <circle cx="190" cy="80" r="62" fill="var(--school-bg)" stroke="var(--school)" stroke-opacity=".4" stroke-width="1.5" style="mix-blend-mode:multiply"/>
+  <circle cx="150" cy="135" r="50" fill="var(--clin-bg)" stroke="var(--clin)" stroke-opacity=".35" stroke-width="1.5" style="mix-blend-mode:multiply"/>
+  <g transform="translate(76 50) scale(1.6)" stroke="var(--home)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC.home}</g>
+  <g transform="translate(186 50) scale(1.6)" stroke="var(--school)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC.school}</g>
+  <g transform="translate(131 132) scale(1.6)" stroke="var(--clin)" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC.clin}</g>
+ </svg>
+ <h1 id="h1" tabindex="-1" class="mt16">${t('appName')}</h1>
+ <p class="mt8 h3" style="font-weight:500">${t('tagline')}</p>
+ <p class="mt8 muted">${t('welcomeSub')}</p>
+ <ul class="feat">
+  <li><span class="fi">${ic('clock')}</span><span>${t('w1')}</span></li>
+  <li><span class="fi">${ic('lock')}</span><span>${t('w2')}</span></li>
+  <li><span class="fi">${ic('users')}</span><span>${t('w3')}</span></li>
+ </ul>`,
+ footer:`<button class="btn btn-primary" data-act="start">${t('getStarted')} ${ic('next')}</button>`});
+
+/* S02 Choose role */
+SCR.role=()=>({title:'',body:`
+ <h1 id="h1" tabindex="-1">${t('chooseRole')}</h1>
+ <p class="mt8 muted">${t('chooseRoleSub')}</p>
+ <div class="mt24" role="list">
+  ${[['parent','home','rParent','rParentD'],['teacher','school','rTeacher','rTeacherD'],['clinician','clin','rClin','rClinD']].map(([r,i,l,d])=>`
+  <button class="rolecard" role="listitem" data-act="role" data-r="${r}">
+   <span class="ri ${i==='clin'?'clin':i}">${ic(i,26)}</span>
+   <span class="grow"><span class="h3" style="display:block">${t(l)}</span><span class="muted small" style="display:block">${t(d)}</span></span>
+   ${ic('next',20)}
+  </button>`).join('')}
+ </div>`});
+
+/* S03 Find student + PIN */
+SCR.login=()=>{
+ const L=S.login,E=S.loginErr||{};
+ const roleName={parent:t('rParent'),teacher:t('rTeacher'),clinician:t('rClin')}[S.session.role];
+ const err=(f)=>E.field===f?`<p class="err-msg" id="err-${f}">${ic('info',18)}<span>${E.msg}</span></p>`:'';
+ return {title:'',body:`
+ <span class="lbl ${S.session.role==='parent'?'lbl-home':S.session.role==='teacher'?'lbl-school':'lbl-clin'}">${ic(S.session.role==='parent'?'home':S.session.role==='teacher'?'school':'clin',16)}${roleName}</span>
+ <h1 id="h1" tabindex="-1" class="mt12">${t('findTitle')}</h1>
+ <p class="mt8 muted">${t('findSub')}</p>
+ <form id="loginForm" novalidate>
+  <div aria-live="polite" class="sr" id="loginLive">${E.msg||''}</div>
+  <label class="field ${E.field==='name'?'err':''}"><span class="field-l">${t('fName')}</span>
+   <input class="input" id="f-name" data-login="name" autocomplete="off" value="${esc(L.name)}" ${E.field==='name'?'aria-invalid="true" aria-describedby="err-name"':''}></label>${err('name')}
+  <label class="field ${E.field==='roll'?'err':''}"><span class="field-l">${t('fRoll')}</span>
+   <input class="input" id="f-roll" data-login="roll" inputmode="numeric" autocomplete="off" value="${esc(L.roll)}" ${E.field==='roll'?'aria-invalid="true" aria-describedby="err-roll"':''}></label>${err('roll')}
+  <div class="field ${E.field==='pin'?'err':''}"><label class="field-l" for="f-pin">${t('fPin')}</label>
+   <div class="pinwrap"><input class="input ltr-num" id="f-pin" data-login="pin" type="${L.show?'text':'password'}" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(L.pin)}" aria-describedby="pinhelp${E.field==='pin'?' err-pin':''}" ${E.field==='pin'?'aria-invalid="true"':''}>
+   <button type="button" class="showbtn" data-act="pinShow" aria-pressed="${L.show}">${ic(L.show?'eyeoff':'eye',18)}${L.show?t('hide'):t('show')}</button></div>
+   ${err('pin')}<p class="hint mt8" id="pinhelp">${t('pinHelp')}</p></div>
+  <button type="submit" class="sr">${t('cont')}</button>
+ </form>
+ <p class="privacy mt20">${ic('shield',18)}<span>${t('privacyLogin')}</span></p>
+ <div class="demo-fill"><p class="hint">${t('demoTry')}</p><div class="chips" style="margin-top:8px">
+  ${['ali','fatima','hamza'].map(id=>`<button class="chip" data-act="demoFill" data-s="${id}"><span class="chip-b">${S.data.students[id].first} · <span class="ltr-num">${S.data.students[id].roll}</span></span></button>`).join('')}
+ </div></div>`,
+ footer:`<button class="btn btn-primary" data-act="login">${t('cont')}</button>`};
+};
+
+/* S04 + S15 Check-in Home (parent/teacher) */
+SCR.home=()=>{
+ const s=stu(),role=S.session.role,c=myCk(),oth=otherRole(role),oc=ck(s.id,oth),othName=personName(s.id,oth),me=personName(s.id,role);
+ const both=bothIn(),plan=S.data.plans[s.id],prep=S.data.prep[s.id];
+ const vq=visQs(c.answers),pos=c.lastQ?posOf(c.answers,c.lastQ):{n:1,total:vq.length};
+ let status='',footer='';
+ if(c.status==='not_started'){
+  status=`<div class="status-top"><div><p class="eyebrow">This month's check-in</p><h2 class="mt4">Ready when you are</h2></div><span class="pill pill-neutral">Not started</span></div>
+  <p class="mt8 muted">15 short questions · about 4 minutes. You can stop and come back anytime.</p>`;
+  footer=`<button class="btn btn-primary" data-act="startCheckin">Start check-in ${ic('next')}</button>`;
+ }else if(c.status==='in_progress'){
+  status=`<div class="status-top"><div><p class="eyebrow">This month's check-in</p><h2 class="mt4">Resume where you left off</h2></div><span class="pill pill-primary">In progress</span></div>
+  <p class="mt8 muted">Question ${pos.n} of ${pos.total}. Your answers so far are saved.</p>
+  <div class="progress" role="progressbar" aria-label="Check-in progress" aria-valuemin="0" aria-valuemax="${pos.total}" aria-valuenow="${pos.n-1}"><span style="width:${(pos.n-1)/pos.total*100}%"></span></div>
+  <button class="linkbtn mt8" data-act="review">See my answers so far</button>`;
+  footer=`<button class="btn btn-primary" data-act="resume">Resume (Question ${pos.n} of ${pos.total}) ${ic('next')}</button>`;
+ }else if(!both){
+  status=`<div class="status-top"><div><p class="eyebrow">This month's check-in</p><h2 class="mt4">Waiting for ${esc(othName)}</h2></div><span class="pill pill-done">${ic('check',16)}Submitted</span></div>
+  <p class="mt8 muted">You sent your answers on ${c.submittedAt||'30 Nov'}. You can still change them until ${esc(othName)} submits.</p>
+  <p class="note-info mt12">${ic('lock',18)}<span>You'll see ${esc(othName)}'s answers once you've both shared, so each view stays your own.</span></p>`;
+  footer=`<button class="btn btn-secondary" data-act="review">${ic('edit',18)} View or edit my answers</button>`;
+ }else{
+  const cn=counts(s.id);
+  status=`<div class="status-top"><div><p class="eyebrow">This month's check-in</p><h2 class="mt4">Both check-ins are in</h2></div><span class="pill pill-done">${ic('check',16)}Both submitted</span></div>
+  <p class="mt8 muted">${cn.diff===0?'Home and school see things the same way this month.':`${cn.match} answers match · ${cn.diff} are different. Differences help the team plan.`}</p>
+  <p class="lockbar mt12">${ic('lock',18)}<span>Locked. Answers can be discussed in the meeting.</span></p>
+  <div class="row-flex mt8 wrap"><button class="linkbtn" data-act="review">View my answers</button><button class="linkbtn" data-act="meeting">${ic('screen',18)} Open meeting view</button></div>`;
+  footer=`<button class="btn btn-primary" data-act="compare">View comparison ${ic('next')}</button>`;
+ }
+ const bannerKey=s.id+':'+role;
+ const banner=both&&!S.data.bannerOff[bannerKey]?`<div class="banner" role="status">${ic('bell',22)}<span class="grow strong">${esc(sname())}'s home &amp; school comparison is ready.</span><button class="iconbtn" data-act="bannerOff" aria-label="Dismiss">${ic('close',18)}</button></div>`:'';
+ const steps=[
+  ['You share your view',c.status==='submitted'?'done':'now'],
+  [`${othName} shares theirs`,oc.status==='submitted'?'done':(c.status==='submitted'?'now':'')],
+  ['See the comparison together',both?'done':''],
+  [`Meet on ${s.nextMeeting} and agree one plan`,plan?'done':both?'now':'']];
+ return {title:'',noBack:true,right:`<button class="iconbtn" data-act="logout" aria-label="Switch student or sign out">${ic('logout')}</button>`,body:`
+ <p class="muted">Hi ${esc(me)}</p>
+ <h1 id="h1" tabindex="-1" class="mt4">${esc(sname())}'s check-in</h1>
+ <div class="mt16">${stuStrip(role)}</div>
+ <div class="mt16">${banner}
+ ${plan?planCard(s,plan):''}
+ ${prep.shared&&!plan?`<button class="card row-flex mt12" style="width:100%;text-align:start" data-act="meeting" data-tab="2">${`<span class="ri clin" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none">${ic('clin',22)}</span>`}<span class="grow"><span class="strong" style="display:block">${esc(s.clin.name)} shared notes for the meeting</span><span class="small muted">Best read together on ${s.nextMeeting}</span></span>${ic('next')}</button>`:''}
+ <section class="card status-card mt12" aria-label="Check-in status">${status}</section>
+ </div>
+ <section class="card mt12"><h2 class="h3">What happens next</h2>
+  <ol class="steps mt8">${steps.map(([l,st],i)=>`<li class="${st}"><span class="sd">${st==='done'?ic('check',16):i+1}</span><span class="st ${st===''?'muted':''}">${esc(l)}${st==='now'?' <span class="sr">(current step)</span>':''}</span></li>`).join('')}</ol>
+ </section>
+ <div class="card mt12 row-flex">${ic('cal',22)}<div class="grow"><div class="strong">Next meeting · ${s.nextMeeting}</div><div class="small muted">With ${esc(s.clin.full)}, ${esc(s.clin.role)}</div></div></div>
+ <p class="privacy mt16">${ic('shield',18)}<span>Only ${esc(sname())}'s parent, teacher and clinician can see these answers.</span></p>`,footer};
+};
+function planCard(s,plan){return `<section class="card plan-card" aria-label="Shared plan for this month">
+ <div class="status-top"><div><p class="eyebrow">Agreed together · ${plan.agreedAt}</p><h2 class="mt4">This month's shared plan</h2></div><span class="pill pill-done">${ic('check',16)}Agreed</span></div>
+ ${plan.goals.map((g,i)=>`<div class="plan-goal"><span class="n">${i+1}</span><span>${esc(g)}</span></div>`).join('')}
+ <p class="small muted mt12">Agreed by ${esc(s.parent.name)}, ${esc(s.teacher.name)} and ${esc(s.clin.name)}. This becomes the goal in next month's first question.</p>
+</section>`}
+
+/* S05 Intro */
+SCR.intro=()=>{
+ const s=stu(),role=S.session.role,oth=personName(s.id,otherRole(role)),c=myCk();
+ return {title:'Check-in',body:`
+ ${stuStrip(role)}
+ <h1 id="h1" tabindex="-1" class="mt20">How has ${esc(sname())} been ${settingWord(role)}?</h1>
+ <ul class="feat">
+  <li><span class="fi">${ic('list')}</span><span><strong>15 short questions · about 4 minutes</strong><br><span class="muted small">Your answers save automatically. You can stop and come back.</span></span></li>
+  <li><span class="fi">${ic('cal')}</span><span><strong>Think about the last 4 weeks.</strong><br><span class="muted small">There are no right or wrong answers. You know ${esc(sname())} ${settingWord(role)} best.</span></span></li>
+  <li><span class="fi">${ic('lock')}</span><span><strong>Your view stays your own.</strong><br><span class="muted small">${esc(oth)} answers the same questions separately. Neither of you sees the other's answers until you have both submitted.</span></span></li>
+ </ul>
+ <p class="privacy mt24">${ic('shield',18)}<span>Only ${esc(sname())}'s parent, teacher and clinician can see these answers.</span></p>`,
+ footer:`<button class="btn btn-primary" data-act="beginQs">${c.status==='in_progress'?'Continue':'Start'} ${ic('next')}</button>`};
+};
+
+/* S06 Question template */
+SCR.q=()=>{
+ const {id,ret}=S.route.params,q=QM[id],c=myCk(),a=c.answers,role=S.session.role,s=stu();
+ const {n,total}=posOf(a,id);
+ const name=`ans-${id}`;let ctl='';
+ if(q.type==='single'||q.type==='scale'){
+  const keys=q.type==='scale'?SCALE:(q.id==='q1'?q.opts:q.opts.map(o=>o[0]));
+  ctl=`<div class="opts" role="radiogroup" aria-labelledby="h1">${keys.map(k=>`<label class="opt"><input type="radio" name="${name}" id="${id}-${k}" value="${k}" data-ans="${id}" ${a[id]===k?'checked':''}><span class="opt-b"><span class="dot">${ic('check',14)}</span><span class="opt-t">${esc(optLabel(q,k))}</span>${q.type==='scale'?meter(k):''}</span></label>`).join('')}
+  ${q.type==='scale'?`<label class="opt secondary"><input type="radio" name="${name}" id="${id}-notsure" value="notsure" data-ans="${id}" ${a[id]==='notsure'?'checked':''}><span class="opt-b"><span class="dot">${ic('check',14)}</span><span class="opt-t">${t('sc_notsure')}</span></span></label>`:''}</div>`;
+ }else if(q.type==='multi'){
+  const sel=a[id]||[],full=q.max&&sel.length>=q.max;
+  ctl=`<div class="chips">${q.opts.map(([k])=>{const on=sel.includes(k);return `<label class="chip"><input type="checkbox" id="${id}-${k}" value="${k}" data-ansm="${id}" ${on?'checked':''} ${full&&!on?'disabled':''}><span class="chip-b">${ic('check',16)}${esc(optLabel(q,k))}</span></label>`}).join('')}</div>
+  ${q.max?`<p class="hint mt12" aria-live="polite">${sel.length} of ${q.max} chosen${full?'. To pick another, untick one first.':''}</p>`:''}
+  ${sel.includes('other')?`<label class="field"><span class="field-l">Tell us more (optional)</span><input class="input" id="${id}-othertxt" data-text="ans" data-q="${id}_other" maxlength="80" value="${esc(a[id+'_other']||'')}" placeholder="A few words"></label>`:''}`;
+ }else{
+  const v=a[id]||'';
+  ctl=`<label class="field"><span class="field-l">Your comment</span><textarea class="textarea" id="${id}-txt" data-text="ans" data-q="${id}" maxlength="500" rows="6" aria-describedby="cnt-${id}" placeholder="Write as much or as little as you like.">${esc(v)}</textarea></label><p class="counter" id="cnt-${id}" aria-live="polite">${v.length} / 500</p>`;
+ }
+ const goal=id==='q1'?`<div class="goalq"><span class="eyebrow">${t('lastGoal')}</span><q dir="auto">${esc(S.lang==='ur'&&s.lastGoalUr?s.lastGoalUr:s.lastGoal)}</q></div>`:'';
+ const hint=id==='q1'?t('q1hint'):(q.hint||'');
+ const isLast=n===total;
+ return {title:`<span class="sr">${esc(sname())} · </span>${t('qOf',{n,total})}`,backAct:'qPrev',
+  right:`<button class="txtbtn" data-act="saveExit">${t('saveExit')}</button>`,
+  body:`
+  <div class="qmeta"><span aria-current="step">${t('qOf',{n:`<span class="ltr-num">${n}</span>`,total:`<span class="ltr-num">${total}</span>`})}</span><span class="saved" data-saved aria-live="polite"></span></div>
+  <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${n}"><span style="width:${n/total*100}%"></span></div>
+  <div class="row-flex mt16"><span class="av" style="width:36px;height:36px;font-size:14px" aria-hidden="true">${s.initials}</span><span class="strong grow">${esc(sname())}</span>${ctxLabel(role)}</div>
+  ${goal}
+  <fieldset class="mt20"><legend><h1 id="h1" tabindex="-1" class="qtitle">${esc(qText(q,role))}</h1></legend>
+   ${hint?`<p class="hint mt8">${esc(hint)}</p>`:''}
+   ${ctl}
+  </fieldset>
+  ${S.ui.qErr?`<p class="note-info mt16" role="alert">${ic('info',18)}<span>${t('chooseToContinue')}</span></p>`:''}`,
+  footer: q.type==='text'
+   ? `<button class="btn btn-secondary btn-auto" data-act="qSkip" style="flex:0 0 auto">Skip</button><button class="btn btn-primary" data-act="qNext">${ret==='review'?'Back to review':t('reviewAnswers')}</button>`
+   : `<button class="btn btn-secondary btn-auto" data-act="qPrev" aria-label="${t('back')}" style="flex:0 0 auto;padding:0 16px">${ic('back')}</button><button class="btn btn-primary" data-act="qNext">${ret==='review'?'Save and return to review':isLast?t('reviewAnswers'):t('saveContinue')}</button>`};
+};
+
+/* S07 Review */
+SCR.review=()=>{
+ const c=myCk(),a=c.answers,role=S.session.role,s=stu(),oth=personName(s.id,otherRole(role));
+ const locked=bothIn(),submitted=c.status==='submitted',missing=visQs(a).filter(q=>q.type!=='text'&&!isAnswered(q,a));
+ return {title:'Review',body:`
+ ${stuStrip(role)}
+ <h1 id="h1" tabindex="-1" class="mt20">${locked?'Your answers':'Review your answers'}</h1>
+ ${locked?`<p class="lockbar mt12">${ic('lock',18)}<span>Locked. Answers can be discussed in the meeting.</span></p>`
+  :submitted?`<p class="note-info mt12">${ic('info',18)}<span>Already submitted. You can change answers until ${esc(oth)} submits. Changes save automatically.</span></p>`
+  :`<p class="mt8 muted">Check everything looks right. Tap “Change” to edit an answer.</p>`}
+ <ul class="rv">${visQs(a).map((q,i)=>{const ans=isAnswered(q,a)?ansPlain(q,a):null;return `<li><div class="grow"><div class="rq">${i+1}. ${esc(qText(q,role))}</div><div class="ra ${!ans||(q.type==='text'&&!(a.q15||'').trim())?'muted it':''}">${ans?(q.type==='text'?clamp(ans,'rv15',140):esc(ans)):'Not answered yet'}</div></div>${locked?'':`<button class="btn btn-ghost btn-sm" data-act="change" data-q="${q.id}" aria-label="Change answer to question ${i+1}">${ans?'Change':'Answer'}</button>`}</li>`}).join('')}</ul>
+ ${missing.length&&!locked?`<p class="note-info mt16">${ic('info',18)}<span>${missing.length} question${missing.length>1?'s':''} still need an answer before you can submit.</span></p>`:''}`,
+ footer: locked?`<button class="btn btn-secondary" data-act="toHome">Back to home</button>`
+  : submitted?`<button class="btn btn-primary" data-act="doneEdit">${ic('check')} Done</button>`
+  : missing.length?`<button class="btn btn-primary" data-act="change" data-q="${missing[0].id}">Answer remaining question${missing.length>1?'s':''}</button>`
+  : `<button class="btn btn-primary" data-act="submitOpen">Submit my check-in</button>`};
+};
+
+/* S09 Thank you */
+SCR.thanks=()=>{
+ const s=stu(),role=S.session.role,oth=personName(s.id,otherRole(role)),both=bothIn();
+ return {title:'',noBack:true,body:`
+ <div class="thanks-ic ${role==='teacher'?'school':''}">${ic('heart',40)}</div>
+ <h1 id="h1" tabindex="-1" class="center mt24">Thank you.</h1>
+ <p class="center h3 mt8" style="font-weight:500">Your view of ${esc(sname())} ${settingWord(role)} matters.</p>
+ <div class="card mt24">
+  ${both?`<p class="row-flex">${ic('check',20)}<span><strong>Both check-ins are in.</strong> The home &amp; school comparison is ready to view.</span></p>`
+   :`<p><strong>What happens next</strong></p><p class="muted mt4">We'll let you know when the summary is ready. That happens as soon as ${esc(oth)} has shared their view.</p>`}
+  <div class="divider"></div>
+  <p class="row-flex small">${ic('users',20)}<span>You, ${esc(oth)} and ${esc(s.clin.name)} will review this together on ${s.nextMeeting}.</span></p>
+ </div>`,
+ footer:both?`<button class="btn btn-primary" data-act="compareFromThanks">See the comparison</button>`:`<button class="btn btn-primary" data-act="toHome">Back to home</button>`};
+};
+
+/* S10 Comparison */
+function comparisonHTML({role,meeting=false,filterName='filter'}){
+ const s=stu(),sid=s.id,rows=compareRows(sid),cn=counts(sid),P=ck(sid,'parent').answers,Tt=ck(sid,'teacher').answers;
+ const f=meeting?S.ui.mFilter:S.ui.filter;
+ const shown=rows.filter(r=>f==='all'||(f==='diff'?r.status==='diff':r.status==='match'));
+ const isClin=role==='clinician';
+ const tableView=isClin&&!meeting&&S.ui.view==='table';
+ let html=`<div class="summary-line mt16" role="status">${cn.diff===0?'':`<span>${cn.match} answers match</span><span class="sep" aria-hidden="true">·</span><span>${cn.diff} are different</span>`}</div>`;
+ if(cn.diff===0)html=`<div class="allmatch mt16" role="status">${ic('check',24)}<div><strong>Home and school see things the same way this month.</strong><p class="small mt4">All ${cn.total} answers match. A good base to build the next goal on.</p></div></div>`;
+ if(!S.ui.helperOff&&!meeting)html+=`<div class="helper mt12">${ic('info',20)}<span>Children often show different sides at home and at school. Differences help the team plan. They don't mean anyone is wrong.</span><button class="iconbtn" data-act="helperOff" aria-label="Dismiss tip">${ic('close',18)}</button></div>`;
+ html+=`<div class="row-flex between wrap mt16"><fieldset class="filters"><legend class="sr">Show</legend>${[['all','All'],['diff','Different only'],['match','Match only']].map(([k,l])=>`<label class="chip"><input type="radio" name="${filterName}" id="${filterName}-${k}" value="${k}" ${f===k?'checked':''}><span class="chip-b">${l}</span></label>`).join('')}</fieldset>
+ ${isClin&&!meeting?`<fieldset class="seg" style="width:100%"><legend class="sr">Layout</legend>${[['cards','Cards','cards'],['table','Table','table']].map(([k,l,i])=>`<label class="chip"><input type="radio" name="view" id="view-${k}" value="${k}" ${S.ui.view===k?'checked':''}><span class="chip-b">${ic(i,18)}${l} view</span></label>`).join('')}</fieldset>`:''}</div>`;
+ if(!shown.length)html+=`<p class="muted mt16 center">Nothing to show with this filter.</p>`;
+ if(tableView){
+  html+=`<div class="tbl-wrap" role="region" aria-label="Comparison table" tabindex="0"><table class="tbl"><caption class="sr">Home and school answers for questions 1 to 14</caption><thead><tr><th scope="col">Q#</th><th scope="col">Parent answer</th><th scope="col">Teacher answer</th><th scope="col">Status</th></tr></thead><tbody>
+  ${shown.map(r=>{const q=r.q;const pv=r.na?'Not needed':r.pNot?'Not asked (tried a lot)':ansPlain(q,P),tv=r.na?'Not needed':r.tNot?'Not asked (tried a lot)':ansPlain(q,Tt);return `<tr class="${r.status==='diff'?'diff':''}"><th scope="row">Q${q.id.slice(1)}<div class="small muted" style="font-weight:500;max-width:120px">${esc(q.short)}</div></th><td>${esc(pv)}</td><td>${esc(tv)}</td><td>${r.status==='diff'?pillDiff():pillMatch(r.na)}</td></tr>`}).join('')}</tbody></table></div>`;
+ }else{
+  html+=shown.map(r=>rowHTML(r,{role,meeting,P,Tt,sid})).join('');
+ }
+ html+=`<h3 class="h2 mt32">Open comments</h3><p class="small muted mt4">Q15 · shared as written, not compared.</p>
+ ${[['parent','From home','home',P.q15],['teacher','From school','school',Tt.q15]].map(([r,l,k,v])=>`<div class="q15card"><span class="lbl lbl-${k}">${ic(k,16)}${l}</span><p class="${v&&v.trim()?'':'muted it'}">${v&&v.trim()?clamp(v,'q15'+r+(meeting?'m':''),meeting?400:180):'No comment added'}</p></div>`).join('')}`;
+ return html;
+}
+function tagHTML(q,k,a){return `<span class="tag">${esc(k==='other'&&a[q.id+'_other']?'Other: '+a[q.id+'_other']:optLabel(q,k))}</span>`}
+function sideVal(q,a,notAsked,na){
+ if(na)return `<span class="muted it">Not needed</span>`;
+ if(notAsked)return `<span class="muted it">Not asked (tried a lot)</span>`;
+ if(!isAnswered(q,a))return `<span class="muted it">No answer</span>`;
+ const v=a[q.id];
+ if(q.type==='multi')return `<span class="tags">${v.map(k=>tagHTML(q,k,a)).join('')}</span>`;
+ return `<span>${esc(optLabel(q,v))}</span>${q.type==='scale'?meter(v):''}`;
+}
+function rowHTML(r,{role,meeting,P,Tt,sid}){
+ const q=r.q,diff=r.status==='diff',s=stu(sid);
+ let mid;
+ if(q.type==='multi'&&!r.na&&!r.pNot&&!r.tNot){
+  const pa=P[q.id]||[],ta=Tt[q.id]||[],sh=pa.filter(x=>ta.includes(x)),pu=pa.filter(x=>!ta.includes(x)),tu=ta.filter(x=>!pa.includes(x));
+  const uniq=(arr,a)=>arr.length?`<span class="tags">${arr.map(k=>tagHTML(q,k,a)).join('')}</span>`:`<span class="muted it small">${sh.length?'Nothing else':'—'}</span>`;
+  mid=(sh.length?`<div class="both"><span class="both-l">${ic('link',16)}Both</span><span class="tags">${sh.map(k=>tagHTML(q,k,P)).join('')}</span></div>`:'')+
+   `<div class="cols"><div>${homeLbl()}<div class="cv">${sh.length&&pu.length?'<span class="small muted">Only at home</span>':''}${uniq(pu,P)}</div></div><div>${schoolLbl()}<div class="cv">${sh.length&&tu.length?'<span class="small muted">Only at school</span>':''}${uniq(tu,Tt)}</div></div></div>`;
+ }else{
+  mid=`<div class="cols"><div>${homeLbl()}<div class="cv">${sideVal(q,P,r.pNot,r.na)}</div></div><div>${schoolLbl()}<div class="cv">${sideVal(q,Tt,r.tNot,r.na)}</div></div></div>`;
+ }
+ let notes='';
+ if(diff){
+  const n=(S.data.notes[sid]||{})[q.id]||{parent:'',teacher:''};
+  const canEdit=!meeting&&(role==='parent'||role==='teacher');
+  const cnt=(n.parent?1:0)+(n.teacher?1:0);
+  const roCard=(r2)=>{const k=r2==='parent'?'home':'school';return n[r2]?`<div class="note-card"><span class="lbl lbl-${k}">${ic(k,16)}${r2==='parent'?'Parent note':'Teacher note'}</span><div>${clamp(n[r2],'n'+q.id+r2+(meeting?'m':''),meeting?400:110)}</div></div>`:''};
+  if(canEdit){
+   const open=S.ui.open[q.id];const mine=role,theirs=otherRole(role);const mk=mine==='parent'?'home':'school';
+   notes=`<div class="notes"><button class="linkbtn" data-act="noteToggle" data-q="${q.id}" aria-expanded="${!!open}" aria-controls="notes-${q.id}">${ic(open?'up':'note',18)}${cnt?`Notes on this difference (${cnt})`:'Add a note (optional)'}</button>
+   ${open?`<div id="notes-${q.id}"><label class="field" style="margin-top:6px"><span class="field-l">${mine==='parent'?'Parent note on difference (optional)':'Teacher note on difference (optional)'}</span>
+    <textarea class="textarea" style="min-height:88px" id="note-${q.id}" data-text="note" data-q="${q.id}" maxlength="200" rows="3" placeholder="What might explain this? e.g. ‘Mornings at home are rushed’" aria-describedby="ncnt-${q.id}">${esc(n[mine]||'')}</textarea></label>
+    <div class="row-flex between"><span class="saved" data-saved-note="${q.id}" aria-live="polite"></span><span class="counter" id="ncnt-${q.id}">${(n[mine]||'').length} / 200</span></div>
+    ${n[theirs]?roCard(theirs):`<p class="small muted mt8">No ${theirs==='parent'?'parent':'teacher'} note yet. Only ${esc(personName(sid,theirs))} can add one.</p>`}</div>`
+    :(!cnt?'':`${roCard('parent')}${roCard('teacher')}`)}</div>`;
+  }else if(cnt){
+   notes=`<div class="notes">${roCard('parent')}${roCard('teacher')}</div>`;
+  }
+ }
+ return `<article class="qrow ${diff?'diff':''} ${r.na?'na':''}" aria-label="Question ${q.id.slice(1)}, ${diff?'different':'match'}">
+  <div class="qrow-h"><div><div class="qnum">Q${q.id.slice(1)}</div><h3 class="qshort">${esc(q.short)}</h3></div>${diff?pillDiff():pillMatch(r.na)}</div>
+  ${mid}${notes}</article>`;
+}
+SCR.compare=()=>{
+ const role=S.session.role,sid=S.session.sid;
+ if(!bothIn())return SCR.waiting();
+ return {title:'Home &amp; school',body:`
+ ${stuStrip()}
+ <h1 id="h1" tabindex="-1" class="mt20">How ${esc(sname())} is doing at home and at school</h1>
+ <p class="small muted mt4">Last 4 weeks · ${esc(stu().parent.name)} (home) and ${esc(stu().teacher.name)} (school)</p>
+ ${comparisonHTML({role})}`,
+ footer:role==='clinician'?`<button class="btn btn-primary" data-act="openSummary">Open full summary</button>`:`<button class="btn btn-secondary" data-act="meeting">${ic('screen',18)} Open meeting view</button>`};
+};
+
+/* S11 Clinician Student Overview */
+SCR.overview=()=>{
+ const s=stu(),prep=S.data.prep[s.id],plan=S.data.plans[s.id];
+ const row=(role)=>{const c=ck(s.id,role),k=role==='parent'?'home':'school',pos=c.lastQ?posOf(c.answers,c.lastQ):null;
+  const st=c.status==='submitted'?`<span class="pill pill-done">${ic('check',16)}Submitted ${c.submittedAt||''}</span>`:c.status==='in_progress'?`<span class="pill pill-primary">In progress · Q${pos.n} of ${pos.total}</span>`:`<span class="pill pill-neutral">Not started</span>`;
+  return `<div class="statrow"><span class="ri ${k}" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none">${ic(k,22)}</span><div class="grow"><div class="strong">${role==='parent'?'Home':'School'}</div><div class="small muted">${esc(s[role].name)}</div></div>${st}</div>`};
+ const both=bothIn();
+ return {title:'',noBack:true,right:`<button class="iconbtn" data-act="logout" aria-label="Switch student or sign out">${ic('logout')}</button>`,body:`
+ <p class="muted">Hi ${esc(s.clin.name)}</p>
+ <div class="row-flex mt12"><span class="av lg" aria-hidden="true">${s.initials}</span><div><h1 id="h1" tabindex="-1">${esc(s.name)}</h1><p class="small muted">Roll <span class="ltr-num">${s.roll}</span> · ${esc(s.clin.role)}</p></div></div>
+ <div class="kv mt20"><div class="card card-tight"><p class="small muted">Last meeting</p><p class="strong">${s.lastMeeting}</p></div><div class="card card-tight"><p class="small muted">Next meeting</p><p class="strong">${s.nextMeeting}</p></div></div>
+ <section class="card mt12"><h2 class="h3">Check-ins</h2>${row('parent')}${row('teacher')}
+  ${both?`<p class="small mt12 row-flex" style="color:var(--match)">${ic('check',18)}<span>Both in. The summary is ready.</span></p>`:`<p class="small muted mt12">The summary builds itself as soon as both check-ins are in.</p>`}</section>
+ <section class="card mt12"><h2 class="h3">Your preparation</h2>
+  <div class="statrow"><span class="grow">Remarks</span><span class="small muted">${prep.remarks?'Draft · saved '+relTime(prep.savedAt):'Not started'}</span></div>
+  <div class="statrow"><span class="grow">Proposed goals</span><span class="small muted">${prep.goals.filter(Boolean).length} draft${prep.goals.filter(Boolean).length===1?'':'s'}</span></div>
+  <div class="statrow"><span class="grow">Visibility</span>${prep.shared?`<span class="pill pill-done">${ic('users',16)}Shared for meeting</span>`:`<span class="pill pill-neutral">${ic('lock',16)}Private draft</span>`}</div>
+ </section>
+ ${plan?`<div class="mt12">${planCard(s,plan)}</div>`:''}
+ ${both?`<div class="row-flex mt12 wrap"><button class="linkbtn" data-act="compare">${ic('cards',18)} Comparison only</button><button class="linkbtn" data-act="meeting">${ic('screen',18)} Open meeting view</button></div>`:''}`,
+ footer:`<button class="btn btn-primary" data-act="openSummary">Open summary ${ic('next')}</button>`};
+};
+
+/* S14 Waiting state */
+SCR.waiting=()=>{
+ const s=stu(),role=S.session.role;
+ const pend=['parent','teacher'].filter(r=>ck(s.id,r).status!=='submitted');
+ const isClin=role==='clinician';
+ return {title:'Summary',body:`
+ ${stuStrip()}
+ <div class="thanks-ic" style="background:var(--surface-2);color:var(--text-muted)">${ic('hourglass',40)}</div>
+ <h1 id="h1" tabindex="-1" class="center mt24">${pend.length===2?'Waiting for both check-ins':'Waiting for 1 check-in'}</h1>
+ <p class="center muted mt8">The comparison appears as soon as home and school have both shared. Nobody sees the other side's answers before then.</p>
+ <section class="card mt24">${['parent','teacher'].map(r=>{const c=ck(s.id,r),k=r==='parent'?'home':'school',pos=c.lastQ?posOf(c.answers,c.lastQ):null;const done=c.status==='submitted';
+  return `<div class="statrow"><span class="ri ${k}" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none">${ic(k,22)}</span><div class="grow"><div class="strong">${esc(s[r].name)}</div><div class="small muted">${done?'Submitted '+(c.submittedAt||''):c.status==='in_progress'?`In progress · Question ${pos.n} of ${pos.total}`:'Not started yet'}</div></div>
+  ${done?`<span class="pill pill-done">${ic('check',16)}Done</span>`:isClin?`<button class="btn btn-secondary btn-sm" data-act="remind" data-r="${r}" aria-label="Send reminder to ${esc(s[r].name)}">${ic('bell',18)}Remind</button>`:`<span class="pill pill-neutral">Pending</span>`}</div>`}).join('')}</section>`,
+ footer:`<button class="btn btn-secondary" data-act="${isClin?'back':'toHome'}">${isClin?'Back to overview':'Back to home'}</button>`};
+};
+
+/* S12 Clinician Summary */
+function progressHTML(sid,meeting){
+ const P=ck(sid,'parent').answers,Tt=ck(sid,'teacher').answers,q1=QM.q1;
+ const col=(arr,other,a,k,q)=>`<div class="pcol">${k==='home'?homeLbl():schoolLbl()}<div class="tags v">${arr&&arr.length?arr.map(x=>`<span class="tag">${esc(x==='other'&&a[q.id+'_other']?'Other: '+a[q.id+'_other']:optLabel(q,x))}${(other||[]).includes(x)?`<span class="both-mark">${ic('link',14)}Both</span>`:''}</span>`).join(''):'<span class="muted it small">No answer</span>'}</div></div>`;
+ const two=(qid,title)=>{const q=QM[qid];return `<h3 class="h3 mt20">${title}</h3><p class="small muted">Q${qid.slice(1)} · ${esc(q.short)}</p><div class="pgrid">${col(P[qid],Tt[qid],P,'home',q)}${col(Tt[qid],P[qid],Tt,'school',q)}</div>`};
+ return `<h3 class="h3 mt16">Last month's goal</h3><p class="small muted">“${esc(stu(sid).lastGoal)}”</p>
+ <div class="pgrid"><div class="pcol">${homeLbl()}<div class="tags v"><span class="tag">${esc(optLabel(q1,P.q1))}</span></div></div><div class="pcol">${schoolLbl()}<div class="tags v"><span class="tag">${esc(optLabel(q1,Tt.q1))}</span></div></div></div>
+ ${two('q13','Skill check since last meeting')}${two('q12','Strengths noticed')}
+ <p class="small muted mt12 row-flex">${ic('link',16)}<span>“Both” means home and school chose the same tag.</span></p>`;
+}
+const GOAL_LABEL='Prepared by Clinician • To be discussed and finalized together in the meeting';
+SCR.summary=()=>{
+ const s=stu(),sid=s.id,prep=S.data.prep[sid];
+ if(!bothIn())return SCR.waiting();
+ const goals=prep.goals.length?prep.goals:[''];
+ return {title:'Pre-meeting summary',body:`
+ <nav class="secnav" aria-label="Summary sections">${[['sec-compare','Similarities &amp; Differences'],['sec-progress','Progress'],['sec-remarks','Remarks'],['sec-goals','Goals']].map(([id,l],i)=>`<button data-act="secNav" data-id="${id}" class="${i===0?'on':''}">${l}</button>`).join('')}</nav>
+ <div class="mt16">${stuStrip()}</div>
+ <h1 id="h1" tabindex="-1" class="mt16">Before you meet ${esc(s.parent.name)} and ${esc(s.teacher.name)}</h1>
+ <p class="small muted mt4">Meeting ${s.nextMeeting} · check-ins from ${ck(sid,'parent').submittedAt} and ${ck(sid,'teacher').submittedAt}</p>
+
+ <section class="sec" id="sec-compare" aria-labelledby="h-compare"><div class="sec-h"><span class="sec-n">1</span><h2 id="h-compare">Similarities &amp; Differences</h2></div>
+  ${comparisonHTML({role:'clinician'})}</section>
+
+ <section class="sec" id="sec-progress" aria-labelledby="h-progress"><div class="sec-h"><span class="sec-n">2</span><h2 id="h-progress">Progress &amp; skill check since last meeting</h2></div>
+  ${progressHTML(sid)}</section>
+
+ <section class="sec" id="sec-remarks" aria-labelledby="h-remarks"><div class="sec-h"><span class="sec-n">3</span><h2 id="h-remarks">Clinician remarks</h2></div>
+  <fieldset class="mt12"><legend class="field-l">Your role</legend><div class="seg">${['Clinical Psychologist','Speech Therapist'].map((r,i)=>`<label class="chip"><input type="radio" name="roleTag" id="roleTag-${i}" value="${r}" ${prep.roleTag===r?'checked':''}><span class="chip-b">${r}</span></label>`).join('')}</div></fieldset>
+  <label class="field"><span class="field-l">Remarks</span><textarea class="textarea" id="remarks" data-text="remarks" rows="8" style="min-height:200px" placeholder="Your interpretation: why might these differences be happening, and what should the team focus on?">${esc(prep.remarks)}</textarea></label>
+  <div class="row-flex between mt8"><span class="saved" id="remSaved" aria-live="polite">${prep.savedAt?ic('check',16)+' Saved · '+relTime(prep.savedAt):''}</span><span class="small muted sharestate">${prep.shared?ic('users',16)+' Shared for meeting':ic('lock',16)+' Private draft'}</span></div>
+ </section>
+
+ <section class="sec" id="sec-goals" aria-labelledby="h-goals"><div class="sec-h"><span class="sec-n">4</span><h2 id="h-goals">Proposed future goals</h2></div>
+  <p class="prep-label">${ic('flag',18)}<span>${GOAL_LABEL}</span></p>
+  ${goals.map((g,i)=>`<div class="goalcard"><label class="field" style="margin-top:0"><span class="field-l">Goal ${i+1}</span><textarea class="textarea" style="min-height:96px" id="goal-${i}" data-text="goal" data-i="${i}" rows="3" placeholder="e.g. ${esc(sname())} will … during … with …">${esc(g)}</textarea></label>${goals.length>1||g?`<button class="linkbtn" data-act="removeGoal" data-i="${i}">${ic('trash',18)} Remove goal</button>`:''}</div>`).join('')}
+  ${goals.length<2?`<button class="btn btn-secondary mt12" data-act="addGoal">${ic('plus',18)} Add goal</button>`:`<p class="small muted mt12">Up to 2 goals keeps the month focused.</p>`}
+  <p class="note-info mt12">${ic('target',18)}<span>Tip: make it specific, achievable, and tied to a strength.</span></p>
+ </section>`,
+ after:initSecNav,
+ footer:`<button class="btn btn-secondary btn-compact" data-act="${prep.shared?'unshare':'shareOpen'}" style="flex:1" ${prep.shared?'aria-label="Shared for meeting. Tap to make private again"':''}>${prep.shared?'Shared for meeting ✓':'Share for meeting'}</button><button class="btn btn-primary btn-compact" data-act="meeting" style="flex:1">Open Meeting View</button>`};
+};
+function initSecNav(){
+ const sc=document.getElementById('scroll');if(!sc)return;
+ const ids=['sec-compare','sec-progress','sec-remarks','sec-goals'];
+ const btns=[...document.querySelectorAll('.secnav button')];
+ sc.addEventListener('scroll',()=>{let cur=0;ids.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.offsetTop-90<=sc.scrollTop)cur=i});if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-4)cur=ids.length-1;btns.forEach((b,i)=>{const was=b.classList.contains('on');b.classList.toggle('on',i===cur);if(i===cur&&!was)b.scrollIntoView({block:'nearest',inline:'nearest'})})},{passive:true});
+}
+
+/* S13 Meeting View */
+const MTABS=['Differences','Progress','Remarks','Goals','Agreed plan'];
+SCR.meeting=()=>{
+ const s=stu(),sid=s.id,role=S.session.role,isClin=role==='clinician',prep=S.data.prep[sid],plan=S.data.plans[sid],tab=S.ui.mTab;
+ if(!bothIn())return SCR.waiting();
+ const canSeePrep=isClin||prep.shared;
+ let body='';
+ const notShared=`<div class="card mt16 center"><div class="thanks-ic" style="width:64px;height:64px;margin-top:4px;background:var(--surface-2);color:var(--text-muted)">${ic('chat',28)}</div><p class="mt12"><strong>${esc(s.clin.name)} will talk this through with you in the meeting.</strong></p><p class="muted mt4">Clinician notes are shared once they're ready, so nobody reads them alone without context.</p></div>`;
+ if(tab===0)body=`<h2>Similarities &amp; differences</h2>${comparisonHTML({role,meeting:true,filterName:'mfilter'})}`;
+ else if(tab===1)body=`<h2>Progress since last meeting</h2>${progressHTML(sid,true)}`;
+ else if(tab===2)body=`<h2>Clinician remarks</h2>${canSeePrep?`<p class="mt8"><span class="lbl lbl-clin">${ic('clin',16)}${esc(prep.roleTag)}</span></p><div class="card mt12"><p style="white-space:pre-wrap">${prep.remarks?esc(prep.remarks):'<span class="muted it">No remarks written yet.</span>'}</p></div>`:notShared}`;
+ else if(tab===3)body=`<h2>Proposed future goals</h2>${canSeePrep?`<p class="prep-label">${ic('flag',18)}<span>${GOAL_LABEL}</span></p>${prep.goals.filter(Boolean).length?prep.goals.filter(Boolean).map((g,i)=>`<div class="card mt12 plan-goal" style="margin-top:12px"><span class="n" style="background:var(--surface-2);color:var(--text)">${i+1}</span><span>${esc(g)}</span></div>`).join(''):'<p class="muted it mt12">No goals drafted yet.</p>'}`:notShared}`;
+ else{
+  const editing=isClin&&(!plan||S.ui.planEditing);
+  if(editing){
+   if(!S.ui.planDraft)S.ui.planDraft=plan?plan.goals.slice():(prep.goals.filter(Boolean).length?prep.goals.filter(Boolean):['']);
+   const d=S.ui.planDraft;
+   body=`<h2>Agreed plan for this month</h2><p class="muted mt4">Turn the proposed goals into the goal(s) everyone agrees on.</p>
+   ${d.map((g,i)=>`<div class="goalcard"><label class="field" style="margin-top:0"><span class="field-l">Agreed goal ${i+1}</span><textarea class="textarea" style="min-height:110px" id="plan-${i}" data-text="plan" data-i="${i}" rows="3">${esc(g)}</textarea></label>${d.length>1?`<button class="linkbtn" data-act="removePlanGoal" data-i="${i}">${ic('trash',18)} Remove</button>`:''}</div>`).join('')}
+   ${d.length<2?`<button class="btn btn-secondary mt12" data-act="addPlanGoal">${ic('plus',18)} Add goal</button>`:''}
+   <label class="field"><span class="field-l">Meeting notes (optional)</span><textarea class="textarea" id="mnotes" data-text="mnotes" rows="4" placeholder="Who does what, and anything to check next month">${esc(S.ui.mNotes)}</textarea></label>
+   ${S.ui.goalErr?`<p class="note-info mt12" role="alert">${ic('info',18)}<span>Write at least one agreed goal first.</span></p>`:''}`;
+  }else if(plan){
+   body=`<h2>Agreed plan for this month</h2><div class="allmatch mt16" role="status">${ic('check',24)}<div><strong>Shared plan saved. Everyone can see it.</strong><p class="small mt4">It now shows on ${esc(s.parent.name)}'s and ${esc(s.teacher.name)}'s home screens.</p></div></div>
+   <div class="mt12">${planCard(s,plan)}</div>${plan.notes?`<div class="card mt12"><p class="eyebrow">Meeting notes</p><p class="mt4" style="white-space:pre-wrap">${esc(plan.notes)}</p></div>`:''}
+   ${isClin?`<button class="linkbtn mt8" data-act="editPlan">${ic('edit',18)} Edit plan</button>`:''}`;
+  }else{
+   body=`<h2>Agreed plan for this month</h2><div class="card mt16 center"><div class="thanks-ic" style="width:64px;height:64px;margin-top:4px;background:var(--surface-2);color:var(--text-muted)">${ic('target',28)}</div><p class="mt12"><strong>Not agreed yet</strong></p><p class="muted mt4">${esc(s.clin.name)} will record the plan here once you've agreed it together.</p></div>`;
+  }
+ }
+ const last=tab===MTABS.length-1,editingPlan=tab===4&&isClin&&(!plan||S.ui.planEditing);
+ return {title:'Meeting view',closeAct:'exitMeeting',cls:'meeting',
+  tabs:`<div class="mtabs" role="tablist" aria-label="Meeting sections">${MTABS.map((l,i)=>`<button class="mtab" role="tab" id="mtab-${i}" aria-selected="${i===tab}" aria-controls="scroll" tabindex="${i===tab?0:-1}" data-act="mTab" data-i="${i}">${l}</button>`).join('')}</div>`,
+  body:`<div class="row-flex"><span class="av" aria-hidden="true">${s.initials}</span><div class="grow"><h1 id="h1" tabindex="-1" style="font-size:24px;line-height:30px">${esc(s.name)}</h1><p class="small muted">Meeting · ${s.nextMeeting}</p></div></div>
+   <div class="people"><span class="lbl lbl-home">${ic('home',16)}${esc(s.parent.name)}</span><span class="lbl lbl-school">${ic('school',16)}${esc(s.teacher.name)}</span><span class="lbl lbl-clin">${ic('clin',16)}${esc(s.clin.name)}</span></div>
+   <div class="mt24" role="tabpanel" aria-labelledby="mtab-${tab}" id="mpanel">${body}</div>
+   <p class="small muted center mt24">Swipe or use ← → to move between sections</p>`,
+  footer: editingPlan
+   ? `<button class="btn btn-secondary btn-auto" data-act="mPrev" style="flex:0 0 auto;padding:0 16px" aria-label="Previous section">${ic('back')}</button><button class="btn btn-primary" data-act="markAgreed">${ic('check')} Mark as agreed</button>`
+   : `<button class="btn btn-secondary" data-act="mPrev" ${tab===0?'disabled':''}>${ic('back')} ${t('back')}</button><button class="btn btn-primary" data-act="mNext" ${last?'disabled':'aria-label="Next section: '+MTABS[tab+1]+'"'}>${last?'Last section':esc(MTABS[tab+1])+' '+ic('next')}</button>`};
+};
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const dev=document.getElementById('device');
+function sheetHTML(){
+ if(!S.sheet)return '';
+ const s=stu(),role=S.session.role;
+ if(S.sheet==='submit'){const oth=personName(s.id,otherRole(role));const otherDone=ck(s.id,otherRole(role)).status==='submitted';
+  return `<div class="scrim" data-act="sheetClose"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div>
+  <h2 id="sheetT">Submit your check-in?</h2>
+  <p class="mt8 muted">${otherDone?`${esc(oth)} has already shared. Once you submit, you'll both see the comparison and answers will be locked.`:`Once ${esc(oth)} also submits, you'll both see the comparison. You can edit until then.`}</p>
+  <button class="btn btn-primary mt20" data-act="submitConfirm" id="sheetFirst">Submit my check-in</button>
+  <button class="btn btn-ghost mt8" data-act="sheetClose">Keep reviewing</button></div>`}
+ if(S.sheet==='share')return `<div class="scrim" data-act="sheetClose"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div>
+  <h2 id="sheetT">Share for the meeting?</h2>
+  <p class="mt8 muted">${esc(s.parent.name)} and ${esc(s.teacher.name)} will be able to read your remarks and proposed goals. They can't edit them. You can keep editing after sharing.</p>
+  <button class="btn btn-primary mt20" data-act="shareConfirm" id="sheetFirst">${ic('users',18)} Share for meeting</button>
+  <button class="btn btn-ghost mt8" data-act="sheetClose">Not yet</button></div>`;
+ if(S.sheet==='logout')return `<div class="scrim" data-act="sheetClose"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div>
+  <h2 id="sheetT">Leave ${esc(sname())}'s check-in?</h2><p class="mt8 muted">Everything you've entered is saved.</p>
+  <button class="btn btn-primary mt20" data-act="logoutConfirm" id="sheetFirst">Switch student</button>
+  <button class="btn btn-ghost mt8" data-act="sheetClose">Stay here</button></div>`;
+ return '';
+}
+function render(){
+ const key=S.route.name+JSON.stringify(S.route.params)+(S.route.name==='meeting'?S.ui.mTab:'');
+ const old=document.getElementById('scroll');const keep=old&&key===lastKey?old.scrollTop:0;
+ const v=SCR[S.route.name]();
+ dev.dir=S.lang==='ur'?'rtl':'ltr';dev.lang=S.lang==='ur'?'ur':'en';dev.dataset.theme=S.theme;
+ document.body.classList.toggle('dark-page',S.theme==='dark');
+ const leftBtn=v.closeAct?`<button class="iconbtn" data-act="${v.closeAct}" aria-label="Exit meeting view">${ic('close')}</button>`
+  :(!v.noBack&&(S.hist.length||v.backAct))?`<button class="iconbtn" data-act="${v.backAct||'back'}" aria-label="${t('back')}">${ic('back')}</button>`:`<span style="width:8px"></span>`;
+ const right=v.right||`<button class="langbtn" data-act="lang" aria-label="${t('switchLang')}">${S.lang==='en'?'اردو':'EN'}</button><button class="iconbtn" data-act="theme" aria-label="${t('toggleTheme')}">${ic(S.theme==='dark'?'sun':'moon')}</button>`;
+ dev.innerHTML=`<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="sb-icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><rect x="24" y="4.5" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".45"/></svg></span></div>
+ <header class="appbar">${leftBtn}<div class="ttl">${v.title||''}</div>${right}</header>
+ ${v.tabs||''}
+ <main id="scroll" class="scroll ${v.cls||''} ${key!==lastKey?'enter':''}" ${S.sheet?'aria-hidden="true"':''}>${v.body}</main>
+ ${v.footer?`<div class="footer ${v.footerCol?'col':''}" ${S.sheet?'aria-hidden="true"':''}>${v.footer}</div>`:''}
+ ${sheetHTML()}
+ ${S.toast?`<div class="toast" id="toast" role="status">${ic(S.toast.icon,18)}<span>${esc(S.toast.msg)}</span></div>`:''}
+ <div class="home-ind"></div>`;
+ const sc=document.getElementById('scroll');
+ if(key===lastKey)sc.scrollTop=keep;
+ if(v.after)v.after();
+ if(S.sheet){const f=document.getElementById('sheetFirst');f&&f.focus()}
+ else if(S.focusId){const f=document.getElementById(S.focusId);if(f)f.focus({preventScroll:true});S.focusId=null}
+ else if(key!==lastKey){const h=document.getElementById('h1');h&&h.focus({preventScroll:true})}
+ lastKey=key;
+ const at=dev.querySelector('.mtab[aria-selected="true"]');if(at)at.scrollIntoView({block:'nearest',inline:'nearest'});
+ renderDemo();
+}
+function flashSaved(sel='[data-saved]'){document.querySelectorAll(sel).forEach(el=>{el.textContent=t('saving');clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML=ic('check',16)+' '+t('saved')},350)})}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+function persistAnswer(qid,val){
+ const c=myCk();if(bothIn())return;
+ c.answers[qid]=val;
+ if(qid==='q1'&&!asked(c.answers)){delete c.answers.q2;delete c.answers.q2_other}
+ if(c.status==='not_started')c.status='in_progress';
+ if(c.status!=='submitted')c.lastQ=S.route.params.id||c.lastQ;
+}
+const ACT={
+ start:()=>go('role'),
+ role:el=>{S.session.role=el.dataset.r;S.loginErr=null;go('login')},
+ pinShow:()=>{S.login.show=!S.login.show;S.focusId='f-pin';render()},
+ demoFill:el=>{const s=S.data.students[el.dataset.s];S.login.name=s.name;S.login.roll=s.roll;S.login.pin=s.pin;S.loginErr=null;render()},
+ login:()=>doLogin(),
+ lang:()=>{S.lang=S.lang==='en'?'ur':'en';render()},
+ theme:()=>{S.theme=S.theme==='dark'?'light':'dark';render()},
+ back:()=>back(),
+ logout:()=>{S.sheet='logout';render()},
+ logoutConfirm:()=>{S.sheet=null;S.session.sid=null;S.login={name:'',roll:'',pin:'',show:false};S.loginErr=null;S.hist=[{name:'welcome',params:{}}];S.route={name:'role',params:{}};render()},
+ startCheckin:()=>go('intro'),
+ beginQs:()=>{const c=myCk();go('q',{id:c.lastQ&&c.status==='in_progress'?c.lastQ:'q1'})},
+ resume:()=>{const c=myCk();go('q',{id:c.lastQ||'q1'})},
+ qNext:()=>{
+  const {id,ret}=S.route.params,q=QM[id],c=myCk();
+  if(q.type!=='text'&&!isAnswered(q,c.answers)){S.ui.qErr=true;render();return}
+  if(ret==='review'){rep('review');return}
+  const v=visQs(c.answers),i=v.findIndex(x=>x.id===id);
+  if(i<v.length-1){if(c.status!=='submitted')c.lastQ=v[i+1].id;rep('q',{id:v[i+1].id})}else rep('review');
+ },
+ qPrev:()=>{
+  const {id,ret}=S.route.params,c=myCk();
+  if(ret==='review'){rep('review');return}
+  const v=visQs(c.answers),i=v.findIndex(x=>x.id===id);
+  if(i>0)rep('q',{id:v[i-1].id});else back();
+ },
+ qSkip:()=>{const c=myCk();if(!bothIn())c.answers.q15='';ACT.qNext()},
+ saveExit:()=>{S.hist=[];S.route={name:'home',params:{}};toast('Saved. You can pick up where you left off.')},
+ review:()=>go('review'),
+ change:el=>rep('q',{id:el.dataset.q,ret:'review'}),
+ submitOpen:()=>{S.sheet='submit';render()},
+ sheetClose:()=>{S.sheet=null;render()},
+ submitConfirm:()=>{const c=myCk();c.status='submitted';c.submittedAt='30 Nov';S.sheet=null;S.hist=[];S.route={name:'thanks',params:{}};render()},
+ doneEdit:()=>{root('home');toast('Your changes are saved.')},
+ toHome:()=>root(homeRoute()),
+ compare:()=>go('compare'),
+ compareFromThanks:()=>{S.hist=[{name:'home',params:{}}];S.route={name:'compare',params:{}};render()},
+ helperOff:()=>{S.ui.helperOff=true;render()},
+ noteToggle:el=>{const q=el.dataset.q;S.ui.open[q]=!S.ui.open[q];S.focusId=S.ui.open[q]?'note-'+q:null;render()},
+ exp:el=>{S.ui.exp[el.dataset.k]=!S.ui.exp[el.dataset.k];render()},
+ bannerOff:()=>{S.data.bannerOff[S.session.sid+':'+S.session.role]=true;render()},
+ openSummary:()=>go(bothIn()?'summary':'waiting'),
+ remind:el=>toast(`Reminder sent to ${personName(S.session.sid,el.dataset.r)}. (Demo: nothing was actually sent.)`,'send'),
+ addGoal:()=>{const p=S.data.prep[S.session.sid];if(!p.goals.length)p.goals.push('');p.goals.push('');S.focusId='goal-'+(p.goals.length-1);render()},
+ removeGoal:el=>{const p=S.data.prep[S.session.sid];p.goals.splice(+el.dataset.i,1);p.savedAt=Date.now();render()},
+ shareOpen:()=>{S.sheet='share';render()},
+ shareConfirm:()=>{S.data.prep[S.session.sid].shared=true;S.sheet=null;toast(`Shared. ${stu().parent.name} and ${stu().teacher.name} can now read your remarks and goals.`,'users')},
+ unshare:()=>{S.data.prep[S.session.sid].shared=false;toast('Sharing turned off. Your remarks are private again.','lock')},
+ secNav:el=>{const sc=document.getElementById('scroll'),sec=document.getElementById(el.dataset.id);if(sc&&sec){sc.scrollTo({top:sec.offsetTop-60,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const h=sec.querySelector('h2');h&&h.setAttribute('tabindex','-1');setTimeout(()=>h&&h.focus({preventScroll:true}),300)}},
+ meeting:el=>{S.ui.mTab=el&&el.dataset&&el.dataset.tab?+el.dataset.tab:0;S.ui.planDraft=null;S.ui.planEditing=false;S.ui.goalErr=false;S.ui.mNotes=(S.data.plans[S.session.sid]||{}).notes||'';go('meeting')},
+ exitMeeting:()=>back(),
+ mTab:el=>{S.ui.mTab=+el.dataset.i;S.focusId='mtab-'+el.dataset.i;render()},
+ mPrev:()=>{if(S.ui.mTab>0){S.ui.mTab--;render()}},
+ mNext:()=>{if(S.ui.mTab<MTABS.length-1){S.ui.mTab++;render()}},
+ addPlanGoal:()=>{S.ui.planDraft.push('');S.focusId='plan-'+(S.ui.planDraft.length-1);render()},
+ removePlanGoal:el=>{S.ui.planDraft.splice(+el.dataset.i,1);render()},
+ markAgreed:()=>{const g=(S.ui.planDraft||[]).map(x=>x.trim()).filter(Boolean);if(!g.length){S.ui.goalErr=true;render();return}
+  S.data.plans[S.session.sid]={goals:g,agreedAt:stu().nextMeeting,notes:S.ui.mNotes.trim()};S.ui.planEditing=false;S.ui.goalErr=false;toast('Shared plan saved. Everyone can see it.')},
+ editPlan:()=>{S.ui.planEditing=true;S.ui.planDraft=S.data.plans[S.session.sid].goals.slice();render()}
+};
+function doLogin(){
+ const L=S.login,role=S.session.role;
+ const nm=L.name.trim().toLowerCase(),roll=L.roll.trim(),pin=L.pin.trim();
+ let e=null;
+ if(!nm)e={field:'name',msg:t('errName')};
+ else if(!roll)e={field:'roll',msg:t('errRoll')};
+ else if(!pin)e={field:'pin',msg:t('errPinEmpty')};
+ else{
+  const s=Object.values(S.data.students).find(x=>x.roll===roll);
+  if(!s)e={field:'roll',msg:t('errNotFound')};
+  else if(s.pin!==pin)e={field:'pin',msg:t('errPin')};
+  else{S.loginErr=null;S.session.sid=s.id;S.hist=[];S.route={name:role==='clinician'?'overview':'home',params:{}};render();return}
+ }
+ S.loginErr=e;S.focusId='f-'+e.field;render();
+}
+
+/* ---------- Event wiring ---------- */
+dev.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}
+});
+dev.addEventListener('submit',e=>{e.preventDefault();doLogin()});
+dev.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.ans){persistAnswer(el.dataset.ans,el.value);S.ui.qErr=false;S.focusId=el.id;render();flashSaved();return}
+ if(el.dataset.ansm){const qid=el.dataset.ansm,c=myCk(),q=QM[qid];let arr=(c.answers[qid]||[]).slice();
+  if(el.checked){if(q.max&&arr.length>=q.max){el.checked=false;return}arr.push(el.value)}else arr=arr.filter(x=>x!==el.value);
+  persistAnswer(qid,arr);if(!arr.includes('other'))delete c.answers[qid+'_other'];S.ui.qErr=false;S.focusId=el.id;render();flashSaved();return}
+ if(el.name==='filter'){S.ui.filter=el.value;S.focusId=el.id;render();return}
+ if(el.name==='mfilter'){S.ui.mFilter=el.value;S.focusId=el.id;render();return}
+ if(el.name==='view'){S.ui.view=el.value;S.focusId=el.id;render();return}
+ if(el.name==='roleTag'){const p=S.data.prep[S.session.sid];p.roleTag=el.value;p.savedAt=Date.now();S.focusId=el.id;render();return}
+});
+let remT;
+dev.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.login){S.login[el.dataset.login]=el.dataset.login==='pin'?el.value.replace(/\D/g,'').slice(0,4):el.value;if(el.dataset.login==='pin'&&el.value!==S.login.pin)el.value=S.login.pin;return}
+ const k=el.dataset.text;if(!k)return;
+ const sid=S.session.sid;
+ if(k==='ans'){const c=myCk();if(bothIn())return;c.answers[el.dataset.q]=el.value;if(c.status==='not_started')c.status='in_progress';const cnt=document.getElementById('cnt-'+el.dataset.q);if(cnt)cnt.textContent=el.value.length+' / 500';flashSaved();}
+ else if(k==='note'){const n=(S.data.notes[sid]=S.data.notes[sid]||{});const r=(n[el.dataset.q]=n[el.dataset.q]||{parent:'',teacher:''});r[S.session.role]=el.value;const cnt=document.getElementById('ncnt-'+el.dataset.q);if(cnt)cnt.textContent=el.value.length+' / 200';flashSaved(`[data-saved-note="${el.dataset.q}"]`)}
+ else if(k==='remarks'||k==='goal'){const p=S.data.prep[sid];if(k==='remarks')p.remarks=el.value;else{if(!p.goals.length)p.goals.push('');p.goals[+el.dataset.i]=el.value}p.savedAt=Date.now();
+  const s=document.getElementById('remSaved');if(s){s.textContent='Saving…';clearTimeout(remT);remT=setTimeout(()=>{s.innerHTML=ic('check',16)+' Saved · just now'},400)}}
+ else if(k==='plan'){S.ui.planDraft[+el.dataset.i]=el.value}
+ else if(k==='mnotes'){S.ui.mNotes=el.value}
+});
+dev.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&S.sheet){S.sheet=null;render();return}
+ if(S.route.name==='meeting'&&!/TEXTAREA|INPUT/.test(e.target.tagName)&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+  const fwd=(e.key==='ArrowRight')!==(S.lang==='ur');const n=S.ui.mTab+(fwd?1:-1);
+  if(n>=0&&n<MTABS.length){e.preventDefault();S.ui.mTab=n;S.focusId=e.target.classList.contains('mtab')?'mtab-'+n:null;render()}
+ }
+ if(e.key==='Tab'&&S.sheet){const f=[...dev.querySelectorAll('.sheet button')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+});
+/* swipe between meeting sections */
+let sx=null,sy=null;
+dev.addEventListener('pointerdown',e=>{if(S.route.name==='meeting'&&e.target.closest('#scroll')&&!e.target.closest('textarea,input')){sx=e.clientX;sy=e.clientY}});
+dev.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const fwd=(dx<0)!==(S.lang==='ur');const n=S.ui.mTab+(fwd?1:-1);if(n>=0&&n<MTABS.length){S.ui.mTab=n;render()}}});
+
+/* =====================================================================
+   DEMO CONTROLS (usability-testing only; outside the phone)
+   ===================================================================== */
+const pill=document.getElementById('demoPill'),panel=document.getElementById('demoPanel');
+let demoOpen=false;
+pill.addEventListener('click',()=>{demoOpen=!demoOpen;panel.hidden=!demoOpen;pill.setAttribute('aria-expanded',demoOpen);renderDemo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&demoOpen){demoOpen=false;panel.hidden=true;pill.setAttribute('aria-expanded','false');pill.focus()}});
+const JUMPS=[
+ ['S01','Welcome',()=>{S.session={role:null,sid:null};root('welcome')}],
+ ['S02','Choose role',()=>{S.session={role:null,sid:null};S.hist=[{name:'welcome',params:{}}];rep('role')}],
+ ['S03','Find student + PIN (error state)',()=>{S.session={role:'parent',sid:null};S.login={name:'Ali Raza',roll:'1025',pin:'1234',show:false};S.hist=[{name:'welcome',params:{}},{name:'role',params:{}}];S.route={name:'login',params:{}};doLogin()}],
+ ['S04','Check-in home · not started (Hamza)',()=>sess('parent','hamza','home')],
+ ['S04','Check-in home · in progress (Fatima, teacher)',()=>sess('teacher','fatima','home')],
+ ['S04','Check-in home · submitted, waiting (Fatima, parent)',()=>sess('parent','fatima','home')],
+ ['S04','Check-in home · both submitted (Ali)',()=>sess('parent','ali','home')],
+ ['S05','Check-in intro',()=>{sess('parent','hamza','home');go('intro')}],
+ ['S06','Question · Q1 with last goal',()=>{sess('parent','hamza','home');go('q',{id:'q1'})}],
+ ['S06','Question · Q2 multi-select (conditional)',()=>{sess('parent','hamza','home');const c=myCk();c.answers.q1='little';c.status='in_progress';c.lastQ='q2';go('q',{id:'q2'})}],
+ ['S06','Question · scale (Q8)',()=>{sess('teacher','fatima','home');go('q',{id:'q8'})}],
+ ['S06','Question · Q13 max 2',()=>{sess('teacher','fatima','home');go('q',{id:'q13'})}],
+ ['S06','Question · Q15 free text',()=>{sess('teacher','fatima','home');go('q',{id:'q15'})}],
+ ['S07','Review answers',()=>{sess('teacher','fatima','home');autofill();go('review')}],
+ ['S08','Confirm submit sheet',()=>{sess('teacher','fatima','home');autofill();go('review');S.sheet='submit';render()}],
+ ['S09','Thank you',()=>{sess('parent','fatima','home');S.hist=[];rep('thanks')}],
+ ['S10','Comparison (parent)',()=>{sess('parent','ali','home');go('compare')}],
+ ['S11','Clinician overview',()=>sess('clinician','ali','overview')],
+ ['S12','Clinician summary',()=>{sess('clinician','ali','overview');go('summary')}],
+ ['S13','Meeting view',()=>{sess('clinician','ali','overview');ACT.meeting()}],
+ ['S14','Waiting for check-ins (clinician)',()=>{sess('clinician','fatima','overview');go('waiting')}],
+ ['S15','Agreed plan card on home',()=>{if(!S.data.plans.ali)S.data.plans.ali={goals:[S.data.prep.ali.goals[0]||S.data.students.ali.lastGoal],agreedAt:'5 Dec',notes:''};sess('parent','ali','home')}]
+];
+function sess(role,sid,r){S.session={role,sid};S.sheet=null;S.ui.open={};S.ui.qErr=false;root(r)}
+function autofill(){const c=myCk();if(c.status==='submitted'||bothIn())return;const a=c.answers;
+ visQs(a).forEach((q,i)=>{if(isAnswered(q,a))return;if(q.type==='scale')a[q.id]=SCALE[(i+2)%5];else if(q.id==='q1')a.q1='lot';else if(q.type==='single')a[q.id]=q.opts[1][0];else if(q.type==='multi')a[q.id]=[q.opts[0][0]];});
+ if(a.q15==null)a.q15='';c.status='in_progress';c.lastQ='q15';}
+function renderDemo(){
+ if(!demoOpen)return;
+ const r=S.session.role,sid=S.session.sid;
+ panel.innerHTML=`<div class="dhead"><strong>Demo controls</strong><button class="dbtn" data-d="close" aria-label="Close demo controls">✕</button></div>
+ <p class="dnote">For usability testing only. Not part of the product.</p>
+ <h3>ROLE</h3><div class="dp-row">${[['parent','Parent'],['teacher','Teacher'],['clinician','Clinician']].map(([k,l])=>`<button class="dbtn ${r===k?'on':''}" data-d="role" data-v="${k}" aria-pressed="${r===k}">${l}</button>`).join('')}</div>
+ <h3>STUDENT</h3><div class="dp-row">${[['ali','Ali · both in'],['fatima','Fatima · waiting'],['hamza','Hamza · not started']].map(([k,l])=>`<button class="dbtn ${sid===k?'on':''}" data-d="stu" data-v="${k}" aria-pressed="${sid===k}">${l}</button>`).join('')}</div>
+ <h3>JUMP TO SCREEN</h3><select id="djump" aria-label="Jump to screen"><option value="">Choose a screen…</option>${JUMPS.map((j,i)=>`<option value="${i}">${j[0]} · ${j[1]}</option>`).join('')}</select>
+ <h3>DISPLAY</h3><div class="dp-row"><button class="dbtn ${S.theme==='light'?'on':''}" data-d="theme" data-v="light">Light</button><button class="dbtn ${S.theme==='dark'?'on':''}" data-d="theme" data-v="dark">Dark</button><button class="dbtn ${S.lang==='en'?'on':''}" data-d="lang" data-v="en">EN</button><button class="dbtn ${S.lang==='ur'?'on':''}" data-d="lang" data-v="ur">اردو (RTL)</button></div>
+ <h3>EDGE CASES</h3><div class="dp-row">
+  <button class="dbtn" data-d="autofill">Autofill current check-in</button>
+  <button class="dbtn" data-d="allmatch">Ali: all answers match</button>
+  <button class="dbtn" data-d="nextmonth">Ali: start next month</button>
+ </div>
+ <p class="dnote">“Start next month” turns the agreed plan (or draft goal) into Q1's goal and clears Ali's check-ins.</p>
+ <h3>DATA</h3><div class="dp-row"><button class="dbtn" data-d="reset">↺ Reset demo data</button></div>
+ <p class="dnote">Logins: Ali Raza 1024 · Fatima Noor 1031 · Hamza Khan 1045 · PIN 1234 for all.</p>`;
+}
+panel.addEventListener('click',e=>{
+ const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d,v=b.dataset.v;
+ if(d==='close'){demoOpen=false;panel.hidden=true;pill.setAttribute('aria-expanded','false');return}
+ if(d==='role'){sess(v,S.session.sid||'ali',v==='clinician'?'overview':'home')}
+ if(d==='stu'){const r=S.session.role||'parent';sess(r,v,r==='clinician'?'overview':'home')}
+ if(d==='theme'){S.theme=v;render()}
+ if(d==='lang'){S.lang=v;render()}
+ if(d==='autofill'){if(S.session.sid&&S.session.role!=='clinician'){autofill();render();toast('Remaining answers filled in (demo).')}else toast('Sign in as a parent or teacher first.','info')}
+ if(d==='allmatch'){const P=ck('ali','parent'),Tc=ck('ali','teacher');Tc.answers=JSON.parse(JSON.stringify(P.answers));Tc.answers.q15=S.data.checkins['ali:teacher'].answers.q15||'Lovely month at school.';Tc.status='submitted';S.data.notes.ali={};sess(S.session.role||'parent','ali','compare');S.hist=[{name:homeRoute(),params:{}}]}
+ if(d==='nextmonth'){const s=S.data.students.ali,plan=S.data.plans.ali;const g=plan?plan.goals[0]:(S.data.prep.ali.goals.find(Boolean)||s.lastGoal);s.lastGoal=g;s.lastGoalUr=null;s.lastMeeting='5 Dec';s.nextMeeting='9 Jan';
+  S.data.checkins['ali:parent']={status:'not_started',lastQ:null,answers:{}};S.data.checkins['ali:teacher']={status:'not_started',lastQ:null,answers:{}};S.data.notes.ali={};S.data.prep.ali={roleTag:'Clinical Psychologist',shared:false,savedAt:null,remarks:'',goals:[]};S.data.bannerOff={};
+  sess(S.session.role&&S.session.role!=='clinician'?S.session.role:'parent','ali','home');toast("New month started. Q1 now shows the agreed goal.")}
+ if(d==='reset'){S.data=seed();S.ui={filter:'all',mFilter:'diff',view:'cards',helperOff:false,open:{},exp:{},mTab:0,qErr:false,planDraft:null,mNotes:'',planEditing:false,goalErr:false};S.session={role:null,sid:null};S.login={name:'',roll:'',pin:'',show:false};S.loginErr=null;S.sheet=null;root('welcome');toast('Demo data reset.','info')}
+ renderDemo();
+});
+panel.addEventListener('change',e=>{if(e.target.id==='djump'&&e.target.value!==''){JUMPS[+e.target.value][2]();renderDemo()}});
+
+/* ---------- Fit phone to viewport ---------- */
+function fit(){const st=document.getElementById('stage');if(innerWidth<=460){st.style.transform='';return}const k=Math.min(1,(innerHeight-40)/868,(innerWidth-40)/414);st.style.transform=`scale(${k})`}
+addEventListener('resize',fit);fit();
+render();
+</script>
+</body>
+</html>
